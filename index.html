@@ -979,7 +979,7 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                         <h3 class="font-heritage text-xl font-bold text-white">Gắn Google Sheet cho từng ang</h3>
                         <p class="text-sm text-amber-100">Nghệ nhân gửi mã ang lên. Người lắp đặt dán link Google Sheet cảm biến của đúng ang đó vào đây.</p>
                     </div>
-                    <label class="flex items-center gap-2 text-xs text-amber-100"><input id="adm-ang-pending" type="checkbox" onchange="renderAdminAng()"> Chỉ hiện ang chờ gắn</label>
+                    <div class="flex flex-wrap items-center gap-3"><button type="button" onclick="checkRules()" class="px-3 py-2 rounded-xl bg-sc-red-900 text-sc-gold border border-sc-gold/40 text-xs font-bold">Kiểm tra quyền</button><label class="flex items-center gap-2 text-xs text-amber-100"><input id="adm-ang-pending" type="checkbox" onchange="renderAdminAng()"> Chỉ hiện ang chờ gắn</label></div>
                 </div>
                 <p id="adm-ang-warn" class="hidden text-xs p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200"></p>
                 <div id="adm-ang-list" class="space-y-3"></div>
@@ -1422,44 +1422,7 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
             "sp-mamtom": 0
         };
 
-        const artisansDirectory = [
-            {
-                id: "art-manh",
-                name: "Nghệ nhân Phạm Văn Mạnh",
-                facility: "Cơ sở Nước mắm Sa Châu Truyền Thống Mạnh Sánh",
-                vatId: "ANG-MANHSANH-01",
-                vatIds: ["ANG-MANHSANH-01", "ANG-MANHSANH-02"],
-                legal: "Đạt ATTP & OCOP 3 Sao",
-                experience: "35 năm giữ nghề • 48 ang sành • Đạt OCOP 3 Sao & ATTP"
-            },
-            {
-                id: "art-hung",
-                name: "Nghệ nhân Nguyễn Văn Hưng",
-                facility: "Hộ Sản Xuất Nước Mắm Cổ Truyền Hưng Thịnh",
-                vatId: "ANG-HUNGTHINH-01",
-                vatIds: ["ANG-HUNGTHINH-01"],
-                legal: "",
-                experience: "28 năm kinh nghiệm • 32 ang sành • Chuyên mắm tôm & mắm chắt"
-            },
-            {
-                id: "art-lan",
-                name: "Nghệ nhân Trần Thị Lan",
-                facility: "Cơ sở Mắm Sạch Gia Truyền Cô Lan",
-                vatId: "ANG-COLAN-01",
-                vatIds: ["ANG-COLAN-01"],
-                legal: "Đạt chuẩn ATTP",
-                experience: "30 năm kinh nghiệm • 25 ang sành • Đạt chuẩn ATTP"
-            },
-            {
-                id: "art-hoa",
-                name: "Hộ Nghệ nhân Lê Văn Hòa",
-                facility: "Xưởng Ủ Chượp Truyền Thống Hòa Phát Sa Châu",
-                vatId: "ANG-HOAPHAT-01",
-                vatIds: ["ANG-HOAPHAT-01"],
-                legal: "",
-                experience: "22 năm kinh nghiệm • 40 ang sành • Lắp đặt bộ kit SaChau-Sense"
-            }
-        ];
+        const artisansDirectory = [];
 
         function getFacilityByVat(vatId) { return artisansDirectory.find(a => a.vatIds.includes(vatId)) || null; }
         function myFacilityVatIds() { if (!currentFacilityId) return null; const f = artisansDirectory.find(a => a.id === currentFacilityId); return f ? f.vatIds : []; }
@@ -3217,7 +3180,7 @@ function applyRegs(regs) {
     const map = getAllVatsMap(), toClaim = [];
     let added = false;
     Object.keys(regs).forEach(id => {
-        if (!/^[A-Z0-9_-]{3,40}$/.test(id)) return;
+        if (id === 'RULES-TEST' || !/^[A-Z0-9_-]{3,40}$/.test(id)) return;
         const v = regs[id] || {};
         ANG_REG[id] = Object.assign({}, ANG_REG[id], { facilityId: v.facilityId, facility: v.facility, artisan: v.artisan, sent: true });
         if (v.sheetUrl) ANG_LINKS[id] = { url: v.sheetUrl, ts: v.updatedAt }; else delete ANG_LINKS[id];
@@ -3233,13 +3196,39 @@ function applyRegs(regs) {
     toClaim.forEach(([id, fid]) => claimVatForFacility(id, fid));
     saveAngLocal(); renderArtisansSelector(); renderArtisanVats(); renderAdminAng(); fetchIotTelemetryFromSheet();
 }
+function permMsg(col, e) {
+    if (!(e && e.code === 'permission-denied')) return 'Chưa lưu được, hãy thử lại.';
+    return (typeof ADM !== 'undefined' && ADM.verified)
+        ? 'Tài khoản của bạn đã là admin, nhưng Rules của "' + col + '" chưa cho ghi. Dán đoạn trong firestore.rules rồi Publish. Bấm "Kiểm tra quyền" để xem chi tiết.'
+        : 'Firestore chưa nhận tài khoản này là admin. Kiểm tra users/<uid> có role = admin, rồi đăng xuất và đăng nhập lại.';
+}
+async function checkRules() {
+    if (!useFirebase) { notify('Chưa kết nối Firebase.'); return; }
+    const out = [], u = firebase.auth().currentUser;
+    const t = async (label, fn) => { try { await fn(); out.push('✔ ' + label); } catch (e) { out.push('✖ ' + label + ' (' + (e.code || e.message) + ')'); } };
+    out.push('UID: ' + (u ? u.uid : 'chưa đăng nhập') + ' • vai trò trên web: ' + ((session && session.role) || '—'));
+    await t('Đọc "angs"', () => angCol().limit(1).get());
+    await t('Đọc "facilities"', () => facCol().limit(1).get());
+    await t('Ghi "angs" (admin)', async () => { const d = angCol().doc('RULES-TEST'); await d.set({ facilityId: '', facility: '', artisan: '', sheetUrl: 'https://docs.google.com/spreadsheets/d/test', updatedAt: Date.now() }); await d.delete(); });
+    await t('Ghi "facilities" (admin)', async () => { const d = facCol().doc('RULES-TEST'); await d.set({ facility: '', artisan: '', updatedAt: Date.now() }); await d.delete(); });
+    const bad = out.filter(x => x.startsWith('✖')).length;
+    out.push(!bad ? 'Mọi thứ đều ổn.' : out[1].startsWith('✖') || out[2].startsWith('✖') ? 'Chưa đọc được: Rules chưa dán hoặc chưa bấm Publish.' : 'Đọc được nhưng ghi bị chặn: users/<UID ở trên> cần role = admin và Rules phải có hàm isAdmin() như trong file hướng dẫn.');
+    notify(out.join('\n'));
+}
+const _rulesWarned = {};
+function rulesWarn(col) {
+    console.warn('Firestore chưa cho đọc collection "' + col + '". Hãy dán Rules trong firestore.rules rồi bấm Publish.');
+    if (_rulesWarned[col] || !(session && session.role === 'admin')) return; // khách thường không cần thấy lỗi kỹ thuật
+    _rulesWarned[col] = true;
+    notify('Firestore chưa cho đọc "' + col + '". Vào Firebase > Firestore > Rules, dán đoạn trong firestore.rules rồi bấm Publish.');
+}
 let _angUnsub = null;
 function registryFetch() {
     if (!useFirebase || _angUnsub) return;
     _angUnsub = angCol().onSnapshot(q => {
         const regs = {}; q.docs.forEach(d => { regs[d.id] = d.data(); });
         applyRegs(regs); flushPendingAng();
-    }, () => { _angUnsub = null; notify('Chưa tải được danh sách ang. Hãy kiểm tra Rules của collection "angs" trong Firestore.'); });
+    }, () => { _angUnsub = null; rulesWarn('angs'); setTimeout(registryFetch, 60000); });
 }
 
 // ----- Admin: gắn / gỡ link Google Sheet -----
@@ -3279,7 +3268,7 @@ async function saveAdminAngLink(id, btn) {
         if (activeVatId === id) loadTelemetry(id, 'dpp');
         notify(url ? '✅ Đã gắn Google Sheet cho ' + id : 'Đã gỡ link của ' + id);
     } catch (e) {
-        notify(e && e.code === 'permission-denied' ? 'Máy chủ không cho lưu: tài khoản này chưa có role = admin trong Firestore (users).' : 'Chưa lưu được, hãy thử lại.');
+        notify(permMsg('angs', e));
     }
 }
 function clearAdminAngLink(id, btn) { btn.closest('[data-ang-row]').querySelector('input').value = ''; saveAdminAngLink(id, btn); }
@@ -3356,7 +3345,7 @@ function applyProfileToDirectory(id, d) {
 }
 Object.keys(FAC_PROFILE).forEach(id => applyProfileToDirectory(id, FAC_PROFILE[id]));
 function applyProfiles(docs) {
-    Object.keys(docs).forEach(id => { FAC_PROFILE[id] = docs[id]; applyProfileToDirectory(id, docs[id]); });
+    Object.keys(docs).forEach(id => { if (id === 'RULES-TEST') return; FAC_PROFILE[id] = docs[id]; applyProfileToDirectory(id, docs[id]); });
     saveFacLocal(); renderArtisansSelector(); renderProfileForm(); renderAdminProfiles();
     try { syncStageConfigToUI(activeVatId); } catch (e) {}
 }
@@ -3364,7 +3353,7 @@ let _profUnsub = null;
 function profileFetch() {
     if (!useFirebase || _profUnsub) return;
     _profUnsub = facCol().onSnapshot(q => { const o = {}; q.docs.forEach(d => { o[d.id] = d.data(); }); applyProfiles(o); },
-        () => { _profUnsub = null; notify('Chưa tải được giới thiệu cơ sở. Hãy kiểm tra Rules của collection "facilities" trong Firestore.'); });
+        () => { _profUnsub = null; rulesWarn('facilities'); setTimeout(profileFetch, 60000); });
 }
 function renderProfileForm() {
     const expEl = document.getElementById('prof-exp'), legEl = document.getElementById('prof-legal');
@@ -3430,7 +3419,7 @@ async function _saveProfileDecision(id, btn, build) {
         FAC_PROFILE[id] = Object.assign({}, FAC_PROFILE[id], patch); applyProfileToDirectory(id, FAC_PROFILE[id]);
         saveFacLocal(); renderArtisansSelector(); renderProfileForm(); renderAdminProfiles();
         notify('✅ Đã lưu.');
-    } catch (e) { notify(e && e.code === 'permission-denied' ? 'Máy chủ không cho lưu: tài khoản chưa có role = admin trong Firestore (users).' : 'Chưa lưu được, hãy thử lại.'); }
+    } catch (e) { notify(permMsg('facilities', e)); }
 }
 function approveProfile(id, btn) {
     _saveProfileDecision(id, btn, (val, now) => ({ approved: { experience: val('exp'), legal: val('legal'), ts: now, by: (session && session.name) || '' }, pending: null, rejected: null }));
