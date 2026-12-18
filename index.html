@@ -90,7 +90,7 @@ h1,h2,h3,h4{text-wrap:balance}
 p,li{text-wrap:pretty}
 code{font-family:inherit;font-size:.92em;padding:.05em .35em;border-radius:.4rem;background:rgba(212,175,55,.16);color:var(--sc-gold-light)}
 /* Mã định danh, URL: chuỗi không có khoảng trắng nên được phép ngắt */
-code,#dpp-title-vat,#qr-print-url,#qr-print-code{overflow-wrap:anywhere}
+code,#dpp-title-vat,#dpp-bottle-code,#qr-print-url,#qr-print-code{overflow-wrap:anywhere}
 .gold-gradient-text{background:linear-gradient(135deg,#F3E5AB 0%,#D4AF37 50%,#AA8219 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 
 /* 4. LAYOUT: khung nội dung dùng class max-w-[88rem] trong HTML */
@@ -494,6 +494,7 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                 </div>
             </section>
 
+            <!-- 4. CỬA HÀNG ĐẶC SẢN NƯỚC MẮM SA CHÂU -->
             <section id="shop-section" class="max-w-[88rem] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 space-y-8">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
@@ -599,12 +600,12 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                             <!-- QR Code & Scan Counter -->
                             <div class="flex items-center gap-4 bg-sc-red-950 p-4 rounded-2xl border border-sc-gold/30">
                                 <div id="dpp-qr-wrap" class="shrink-0 hidden"><div id="dpp-qrcode-box" class="bg-white p-3 rounded-xl" style="line-height:0"></div></div>
-                                <div class="space-y-1.5 text-xs">
+                                <div class="space-y-1.5 text-xs min-w-0">
                                     <div class="text-amber-100">Mã định danh tem:</div>
                                     <div id="dpp-bottle-code" class="font-mono font-bold text-sc-gold">BATCH: ANG-MANHSANH-01</div>
                                     <div class="pt-1 border-t border-sc-gold/20">
                                         <span class="text-amber-100">Lượt quét kiểm tra:</span>
-                                        <div class="flex items-center gap-2 mt-0.5">
+                                        <div class="flex flex-wrap items-center gap-2 mt-0.5">
                                             <strong id="dpp-scan-count" class="text-base text-emerald-300 font-extrabold">1</strong>
                                             <span id="dpp-scan-warning" class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Bình thường</span>
                                         </div>
@@ -803,7 +804,8 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                         </div>
                     </div>
                 </div>
-            </div>
+            <div id="dpp-legal" class="hidden mt-6"></div>
+</div>
 
             <!-- ==================== SUB-TAB B: ĐẶT MUA MẮM SA CHÂU ==================== -->
             <div id="order-subtab-content" class="hidden space-y-8">
@@ -919,7 +921,7 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                             <div class="p-4 rounded-2xl bg-sc-red-950 border border-sc-gold/30 space-y-2 text-xs">
                                 <div class="flex justify-between text-amber-100">
                                     <span>Nghệ nhân phụ trách:</span>
-                                    <strong id="summary-artisan-name" class="text-sc-gold">Nghệ nhân Phạm Văn Mạnh</strong>
+                                    <strong id="summary-artisan-name" class="text-amber-300 text-right">Chưa chọn nhà nghệ nhân (Bước 2)</strong>
                                 </div>
                                 <div class="flex justify-between text-amber-100">
                                     <span>Tạm tính tiền hàng:</span>
@@ -961,6 +963,27 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                 </div>
                 <button type="button" onclick="switchMainView('home')" class="shrink-0 px-5 py-3 rounded-xl bg-sc-red-900 hover:bg-sc-red-800 text-amber-100 border border-sc-gold/30 font-bold text-sm flex items-center justify-center gap-2"><i class="fa-solid fa-arrow-left"></i>Về trang chủ</button>
             </div>
+            <div id="adm-prof" class="glass-card rounded-3xl p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-heritage text-xl font-bold text-white">Duyệt giới thiệu cơ sở</h3>
+                        <p class="text-sm text-amber-100">Nghệ nhân viết rồi gửi lên. Bạn có thể sửa lại chữ trước khi duyệt. Khách chỉ thấy bản đã duyệt.</p>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs text-amber-100"><input id="adm-prof-all" type="checkbox" onchange="renderAdminProfiles()"> Hiện tất cả cơ sở (để tự viết)</label>
+                </div>
+                <div id="adm-prof-list" class="space-y-3"></div>
+            </div>
+            <div id="adm-ang" class="glass-card rounded-3xl p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-heritage text-xl font-bold text-white">Gắn Google Sheet cho từng ang</h3>
+                        <p class="text-sm text-amber-100">Nghệ nhân gửi mã ang lên. Người lắp đặt dán link Google Sheet cảm biến của đúng ang đó vào đây.</p>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs text-amber-100"><input id="adm-ang-pending" type="checkbox" onchange="renderAdminAng()"> Chỉ hiện ang chờ gắn</label>
+                </div>
+                <p id="adm-ang-warn" class="hidden text-xs p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200"></p>
+                <div id="adm-ang-list" class="space-y-3"></div>
+            </div>
             <div id="adm-msg" class="rounded-2xl p-6 text-center text-amber-100 glass-card">Đang kiểm tra quyền quản trị...</div>
             <div id="adm-tabs" role="tablist" aria-label="Nhóm cần kiểm duyệt" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
             <div id="adm-tools" class="hidden">
@@ -995,6 +1018,23 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                 </div>
             </div>
 
+            <!-- Giới thiệu cơ sở (gửi admin duyệt) -->
+            <div class="glass-card rounded-3xl p-6 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-heritage text-xl font-bold text-white">Giới thiệu cơ sở</h3>
+                    <span id="prof-status" class="text-xs px-2 py-0.5 rounded bg-sc-red-950 text-amber-100">Chưa gửi</span>
+                </div>
+                <p class="text-xs text-amber-100">Nội dung này hiện trên trang đặt hàng sau khi quản trị viên duyệt. Trong lúc chờ duyệt, cơ sở vẫn dùng bình thường: thêm ang, in tem, nhận đơn.</p>
+                <label class="block text-xs text-amber-100">Giới thiệu ngắn (kinh nghiệm, số ang, sản phẩm...)
+                    <input id="prof-exp" type="text" maxlength="160" placeholder="VD: 20 năm làm mắm cá cơm, 12 ang sành" class="w-full bg-sc-red-950 text-white px-3.5 py-2.5 rounded-xl border border-sc-gold/30 text-sm">
+                </label>
+                <label class="block text-xs text-amber-100">Giấy chứng nhận (ghi đúng theo giấy bạn có, admin sẽ đối chiếu)
+                    <input id="prof-legal" type="text" maxlength="120" placeholder="VD: Giấy chứng nhận ATTP số ..." class="w-full bg-sc-red-950 text-white px-3.5 py-2.5 rounded-xl border border-sc-gold/30 text-sm">
+                </label>
+                <button type="button" onclick="submitProfile()" class="px-5 py-2.5 rounded-xl bg-sc-gold text-sc-red-950 font-extrabold text-sm hover:brightness-110 transition"><i class="fa-solid fa-paper-plane mr-1.5"></i>Gửi duyệt</button>
+                <p id="prof-note" class="text-xs text-amber-100"></p>
+            </div>
+
             <!-- Ang ủ của cơ sở -->
             <div class="space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1021,7 +1061,7 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                     <button type="button" onclick="saveLicense()" class="w-full rounded-xl bg-sc-gold text-sc-red-950 font-bold">Gửi duyệt</button>
                     <div id="lic-mine" aria-live="polite"></div>
                 </div>
-                <div class="glass-card rounded-3xl p-5 mb-6"><h3 class="text-xl font-bold mb-2">Số đo cảm biến mới nhất</h3><div id="artisan-sensors" class="overflow-x-auto">Đang chờ dữ liệu từ Google Sheet. Chưa có số đo thật để hiển thị.</div></div>
+                <div class="glass-card rounded-3xl p-5 mb-6"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><h3 class="text-xl font-bold">Số đo cảm biến mới nhất</h3><select id="sensor-ang-select" onchange="sensorAngId=this.value;loadTelemetry(sensorAngId,'artisan')" class="bg-sc-red-950 text-white px-3 py-2 rounded-xl border border-sc-gold/30 text-sm"></select></div><div id="artisan-sensors" class="overflow-x-auto">Chọn ang để xem số đo cảm biến.</div></div>
                 <div id="artisan-vats-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
             </div>
 
@@ -1211,11 +1251,18 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                     <div id="auth-session-name" class="font-bold text-white mt-0.5 break-words"></div>
                 </div>
                 <button type="button" id="auth-session-enter" onclick="closeAuthModal(); switchMainView('artisan')" class="w-full py-3 rounded-2xl bg-sc-gold text-sc-red-950 font-extrabold">Vào Xưởng Nghệ Nhân</button>
+<div id="auth-addmail-box" class="hidden space-y-2 p-4 rounded-2xl bg-sc-red-900 border border-sc-gold/30">
+<div class="font-bold text-white">Thêm email để lấy lại mật khẩu</div>
+<p class="text-xs text-amber-100">Tài khoản này chưa có email nên chưa lấy lại được mật khẩu khi quên. Sau khi xác nhận email, hãy đăng nhập bằng email đó.</p>
+<input id="auth-addmail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="ten@email.com" class="w-full bg-sc-red-900 text-white px-3.5 py-3 rounded-xl border border-sc-gold/30">
+<p id="auth-addmail-msg" class="hidden text-xs"></p>
+<button type="button" onclick="addRecoveryEmail()" class="w-full py-2.5 rounded-xl bg-sc-gold text-sc-red-950 font-bold text-sm">Gửi thư xác nhận</button>
+</div>
                 <button type="button" onclick="logoutArtisan(); closeAuthModal()" class="w-full py-3 rounded-2xl bg-rose-500/20 text-rose-300 border border-rose-400/40 font-semibold">Đăng Xuất</button>
             </div>
             <form id="auth-form-box" onsubmit="event.preventDefault(); submitAuth()" class="space-y-4 text-sm" novalidate>
                 <p id="auth-demo-banner" class="hidden text-xs rounded-xl bg-sc-red-800 border border-sc-gold/40 text-amber-100 px-3 py-2 leading-relaxed">Tài khoản đang dùng thử và chỉ lưu trên máy này.</p>
-                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-sc-red-900 border border-sc-gold/30 font-bold">
+                <div id="auth-tabs" class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-sc-red-900 border border-sc-gold/30 font-bold">
                     <button type="button" id="auth-tab-login" onclick="setAuthMode('login')">Đăng nhập</button>
                     <button type="button" id="auth-tab-register" onclick="setAuthMode('register')">Đăng ký</button>
                 </div>
@@ -1234,11 +1281,15 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                     <label id="auth-name-label" for="auth-fullname" class="block text-amber-100 mb-1.5 text-sm font-medium">Họ và tên</label>
                     <input id="auth-fullname" type="text" autocomplete="name" maxlength="80" class="w-full bg-sc-red-900 text-white px-3.5 py-3 rounded-xl border border-sc-gold/30">
                 </div>
-                <div>
-                    <label for="auth-phone" class="block text-amber-100 mb-1.5 text-sm font-medium">Số điện thoại</label>
-                    <input id="auth-phone" type="tel" inputmode="numeric" autocomplete="username" placeholder="09xx xxx xxx" class="w-full bg-sc-red-900 text-white px-3.5 py-3 rounded-xl border border-sc-gold/30">
-                </div>
-                <div>
+                <div id="auth-phone-wrap">
+<label id="auth-phone-label" for="auth-phone" class="block text-amber-100 mb-1.5 text-sm font-medium">Số điện thoại</label>
+<input id="auth-phone" type="tel" inputmode="numeric" autocomplete="username" placeholder="09xx xxx xxx" class="w-full bg-sc-red-900 text-white px-3.5 py-3 rounded-xl border border-sc-gold/30">
+</div>
+<div id="auth-email-wrap" class="hidden">
+<label id="auth-email-label" for="auth-email" class="block text-amber-100 mb-1.5 text-sm font-medium">Email</label>
+<input id="auth-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="ten@email.com" class="w-full bg-sc-red-900 text-white px-3.5 py-3 rounded-xl border border-sc-gold/30">
+</div>
+                <div id="auth-password-wrap">
                     <label for="auth-password" class="block text-amber-100 mb-1.5 text-sm font-medium">Mật khẩu</label>
                     <div class="relative">
                         <input id="auth-password" type="password" autocomplete="current-password" maxlength="100" placeholder="Tối thiểu 8 ký tự" class="w-full bg-sc-red-900 text-white pl-3.5 pr-12 py-3 rounded-xl border border-sc-gold/30">
@@ -1249,11 +1300,10 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                     <label for="auth-facility" class="block text-amber-100 mb-1.5 text-sm font-medium">Tên cơ sở sản xuất</label>
                     <input id="auth-facility" type="text" maxlength="80" autocomplete="off" placeholder="VD: Cơ sở nước mắm Cô Lan" class="w-full bg-sc-red-900 text-white px-3.5 py-3 rounded-xl border border-sc-gold/30">
                 </div>
-                <div id="auth-code-wrap" class="hidden">
-                    <label for="auth-code" class="block text-amber-100 mb-1.5 text-sm font-medium">Mã mời nghệ nhân</label>
-                    <input id="auth-code" type="password" autocomplete="off" placeholder="Do quản trị cấp" class="w-full bg-sc-red-900 text-white px-3.5 py-3 rounded-xl border border-sc-gold/30">
-                </div>
-                <p id="auth-error" class="hidden text-rose-300 bg-rose-500/20 border border-rose-400/40 rounded-xl px-3 py-2"></p>
+                <button type="button" id="auth-forgot-btn" onclick="setAuthMode('reset')" class="hidden min-h-[44px] text-sm font-semibold text-sc-gold underline">Quên mật khẩu?</button>
+<button type="button" id="auth-back-btn" onclick="setAuthMode('login')" class="hidden min-h-[44px] text-sm font-semibold text-sc-gold underline"><i class="fa-solid fa-arrow-left mr-1"></i>Quay lại đăng nhập</button>
+<p id="auth-error" class="hidden text-rose-300 bg-rose-500/20 border border-rose-400/40 rounded-xl px-3 py-2"></p>
+<p id="auth-info" class="hidden text-emerald-300 bg-emerald-500/20 border border-emerald-400/40 rounded-xl px-3 py-2"></p>
                 <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-sc-gold to-amber-500 text-sc-red-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition disabled:opacity-60">
                     <span id="auth-submit-label">Đăng Nhập</span>
                 </button>
@@ -1296,7 +1346,6 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
         // ==================== 1. CONFIGURATION & BACKEND ENDPOINTS ====================
         let STAGE_FORM_SHEET_ID = localStorage.getItem('sc_stage_sheet_id') || "1gDZeBXpXS5oQUzVWHUEwG30DY-uhhXJgDHKEXGe6Zg8";
         const STAGE_FORM_SHEET_GID = "18643551"; // Tab: "Câu trả lời biểu mẫu 2"
-        const IOT_SENSOR_SHEET_ID = "1SeC3UHfVmW-FfKZ77vDx9b9sDrIkrxoLq6vTHGe9Vr0"; // ggsheet_NODE_1
         const ORDER_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCbEUDhUD1vgQ3kBAuGuvqH02IsynXpwt3DiIGrj0Vx35a9eSNguJniGs8Ni27AZkYQw/exec";
         // Dán URL Web App của Code.gs vào đây để bật đăng nhập có bảo mật thật (xem hướng dẫn đầu file Code.gs).
         const AUTH_SCRIPT_URL = "";
@@ -1317,7 +1366,7 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
         let currentFacilityId = (session && session.role === 'artisan' && session.facilityId) || null;
         let selectedAuthRole = 'customer';
         let activeVatId = "ANG-MANHSANH-01";
-        let selectedArtisanId = "art-manh";
+        let selectedArtisanId = null;
         let currentOrderMode = "standard";
         let iotChartInstance = null;
 
@@ -1641,7 +1690,7 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                 renderArtisanOrders();
             } else if (viewName === 'admin') {
   document.getElementById('view-admin').classList.remove('hidden');
-  admRender();
+  admRender(); renderAdminProfiles(); renderAdminAng(); registryFetch(); profileFetch();
   }
             window.scrollTo({ top: 0, behavior: 'smooth' });
             setTimeout(updateNavSpy, 450);
@@ -1751,8 +1800,7 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
 
         // ==================== 4. AUTH MODAL LOGIC ====================
         let authMode = 'login', authFails = 0, authLockUntil = 0;
-        // Mã thử nghiệm (chỉ dùng khi AUTH_SCRIPT_URL còn trống): sachau2026. Không an toàn, chỉ để chạy thử.
-        const ARTISAN_CODE_HASH = "9rynf3zo6y";
+        const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
         function cyrb53(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
         function authError(msg) { const e = document.getElementById('auth-error'); e.innerText = msg; e.classList.remove('hidden'); }
         function openAuthModal() {
@@ -1765,31 +1813,38 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
   _enter.classList.toggle('hidden', session.role !== 'artisan' && session.role !== 'admin');
   _enter.innerText = session.role === 'admin' ? 'Vào Khu Quản Trị' : 'Vào Xưởng Nghệ Nhân';
   _enter.onclick = () => { closeAuthModal(); switchMainView(session.role === 'admin' ? 'admin' : 'artisan'); };
+  const _cu = useFirebase && firebase.auth().currentUser;
+  document.getElementById('auth-addmail-box').classList.toggle('hidden', !(_cu && /@phone\.sachau\.invalid$/.test(_cu.email || '')));
             } else { setAuthMode(authMode); }
             document.getElementById('auth-demo-banner').classList.toggle('hidden', useFirebase || !!AUTH_SCRIPT_URL);
             document.getElementById('auth-modal').classList.remove('hidden');
         }
         function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
         function setAuthMode(mode) {
-            authMode = mode;
-            const reg = mode === 'register';
-            const on = 'py-2.5 rounded-lg bg-sc-gold text-sc-red-950', off = 'py-2.5 rounded-lg text-amber-100 hover:text-white';
-            document.getElementById('auth-tab-login').className = reg ? off : on;
-            document.getElementById('auth-tab-register').className = reg ? on : off;
-            document.getElementById('auth-role-wrap').classList.toggle('hidden', !reg);
-            document.getElementById('auth-name-wrap').classList.toggle('hidden', !reg);
-            document.getElementById('auth-password').autocomplete = reg ? 'new-password' : 'current-password';
-            document.getElementById('auth-submit-label').innerText = reg ? 'Tạo Tài Khoản' : 'Đăng Nhập';
-            document.getElementById('auth-error').classList.add('hidden');
-            selectAuthRole(selectedAuthRole);
-        }
-        function selectAuthRole(role) {
+    authMode = mode;
+    const reg = mode === 'register', rst = mode === 'reset', login = mode === 'login';
+    const show = (id, on) => document.getElementById(id).classList.toggle('hidden', !on);
+    const on = 'py-2.5 rounded-lg bg-sc-gold text-sc-red-950', off = 'py-2.5 rounded-lg text-amber-100 hover:text-white';
+    document.getElementById('auth-tab-login').className = reg ? off : on;
+    document.getElementById('auth-tab-register').className = reg ? on : off;
+    show('auth-tabs', !rst); show('auth-role-wrap', reg); show('auth-name-wrap', reg);
+    show('auth-phone-wrap', !rst); show('auth-password-wrap', !rst); show('auth-email-wrap', reg || rst);
+    show('auth-forgot-btn', login); show('auth-back-btn', rst);
+    const ph = document.getElementById('auth-phone');
+    document.getElementById('auth-phone-label').innerText = login ? 'Email hoặc số điện thoại' : 'Số điện thoại';
+    ph.type = login ? 'text' : 'tel'; ph.inputMode = login ? 'email' : 'numeric'; ph.placeholder = login ? 'ten@email.com hoặc 09xx xxx xxx' : '09xx xxx xxx';
+    document.getElementById('auth-email-label').innerText = rst ? 'Email đã đăng ký' : 'Email (để lấy lại mật khẩu khi quên)';
+    document.getElementById('auth-password').autocomplete = reg ? 'new-password' : 'current-password';
+    document.getElementById('auth-submit-label').innerText = rst ? 'Gửi Thư Đặt Lại Mật Khẩu' : reg ? 'Tạo Tài Khoản' : 'Đăng Nhập';
+    document.getElementById('auth-error').classList.add('hidden'); document.getElementById('auth-info').classList.add('hidden');
+    selectAuthRole(selectedAuthRole);
+}
+function selectAuthRole(role) {
             selectedAuthRole = role;
             const art = role === 'artisan';
             document.getElementById('role-btn-artisan').className = art ? "p-3 rounded-xl border border-emerald-400 bg-emerald-500/20 text-emerald-300 font-bold text-center" : "p-3 rounded-xl border border-sc-gold/30 bg-sc-red-900 text-amber-100 font-bold text-center";
             document.getElementById('role-btn-customer').className = art ? "p-3 rounded-xl border border-sc-gold/30 bg-sc-red-900 text-amber-100 font-bold text-center" : "p-3 rounded-xl border border-sc-gold/50 bg-sc-gold/10 text-sc-gold font-bold text-center";
             document.getElementById('auth-name-label').innerText = art ? 'Tên nghệ nhân' : 'Họ và tên';
-            document.getElementById('auth-code-wrap').classList.toggle('hidden', !(art && authMode === 'register'));
             document.getElementById('auth-facility-wrap').classList.toggle('hidden', !(art && authMode === 'register'));
         }
         // Gọi máy chủ xác thực. Khi chưa có AUTH_SCRIPT_URL: chế độ thử nghiệm lưu cục bộ.
@@ -1802,66 +1857,83 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
             } catch (e) { return { ok: false, error: 'Không kết nối được máy chủ. Vui lòng thử lại.' }; }
         }
         async function firebaseAuthApi(p) {
-            const auth = firebase.auth(), db = firebase.firestore();
-            const done = (u, d) => ({ ok: true, token: 'firebase', phone: d.phone, name: d.name, role: d.role, facilityId: d.facilityId || null, facilityName: d.facilityName || null, exp: Date.now() + 8 * 3600e3 });
-            try {
-                if (p.action === 'me') {
-                    const u = await new Promise(res => { const off = auth.onAuthStateChanged(x => { off(); res(x); }); });
-                    return { ok: !!u };
-                }
-                const email = p.phone + '@phone.sachau.invalid';
-                if (p.action === 'register') {
-                    const { user } = await auth.createUserWithEmailAndPassword(email, p.password);
-                    const d = { name: p.name, phone: p.phone, role: 'customer', artisanRequest: p.role === 'artisan', facilityName: p.facilityName || '', facilityId: p.facilityId || '' };
-                    try { await db.collection('users').doc(user.uid).set(d); } catch (e) { await user.delete(); throw e; }
-                    if (d.artisanRequest) notify('Đã gửi yêu cầu làm nghệ nhân. Tài khoản dùng quyền khách hàng cho tới khi được duyệt.');
-                    return done(user, d);
-                }
-                const { user } = await auth.signInWithEmailAndPassword(email, p.password);
-                const snap = await db.collection('users').doc(user.uid).get();
-                if (!snap.exists) return { ok: false, error: 'Không tìm thấy hồ sơ tài khoản.' };
-                return done(user, snap.data());
-            } catch (e) {
-                const msg = { 'auth/email-already-in-use': 'Số điện thoại này đã đăng ký.', 'auth/invalid-credential': 'Số điện thoại hoặc mật khẩu không đúng.', 'auth/too-many-requests': 'Thử quá nhiều lần. Vui lòng đợi rồi thử lại.' }[e.code];
-                return { ok: false, error: msg || 'Không kết nối được máy chủ. Vui lòng thử lại.' };
-            }
+    const auth = firebase.auth(), db = firebase.firestore();
+    const done = (u, d) => ({ ok: true, token: 'firebase', phone: d.phone, name: d.name, role: d.role, facilityId: d.facilityId || null, facilityName: d.facilityName || null, exp: Date.now() + 8 * 3600e3 });
+    try {
+        if (p.action === 'me') {
+            const u = await new Promise(res => { const off = auth.onAuthStateChanged(x => { off(); res(x); }); });
+            return { ok: !!u };
         }
-        function demoAuth(p) {
+        if (p.action === 'reset') {
+            try { await auth.sendPasswordResetEmail(p.email); } catch (e) { if (e.code !== 'auth/user-not-found') throw e; }   // không tiết lộ email nào đã đăng ký
+            return { ok: true };
+        }
+        if (p.action === 'register') {
+            const { user } = await auth.createUserWithEmailAndPassword(p.email, p.password);
+            const d = { name: p.name, phone: p.phone, email: p.email, role: 'customer', artisanRequest: p.role === 'artisan', facilityName: p.facilityName || '', facilityId: p.facilityId || '' };
+            try { await db.collection('users').doc(user.uid).set(d); } catch (e) { await user.delete(); throw e; }
+            if (d.artisanRequest) notify('Đã gửi yêu cầu làm nghệ nhân. Tài khoản dùng quyền khách hàng cho tới khi được duyệt.');
+            return done(user, d);
+        }
+        // Đăng nhập bằng email, hoặc số điện thoại (tài khoản tạo trước đây)
+        const { user } = await auth.signInWithEmailAndPassword(p.email || (p.phone + '@phone.sachau.invalid'), p.password);
+        const snap = await db.collection('users').doc(user.uid).get();
+        if (!snap.exists) return { ok: false, error: 'Không tìm thấy hồ sơ tài khoản.' };
+        const d = snap.data();
+        if (user.email && !/@phone\.sachau\.invalid$/.test(user.email) && d.email !== user.email) { try { await db.collection('users').doc(user.uid).update({ email: user.email }); } catch (e) {} }
+        return done(user, d);
+    } catch (e) {
+        const msg = { 'auth/email-already-in-use': 'Email này đã đăng ký.', 'auth/invalid-credential': 'Email, số điện thoại hoặc mật khẩu không đúng.', 'auth/invalid-email': 'Email chưa đúng định dạng.', 'auth/too-many-requests': 'Thử quá nhiều lần. Vui lòng đợi rồi thử lại.' }[e.code];
+        return { ok: false, error: msg || 'Không kết nối được máy chủ. Vui lòng thử lại.' };
+    }
+}
+function demoAuth(p) {
             let users = {}; try { users = JSON.parse(localStorage.getItem('sc_demo_users') || '{}'); } catch (e) {}
             const exp = Date.now() + 8 * 3600e3;
             if (p.action === 'me') return { ok: p.token === 'demo' };
             if (p.action === 'register') {
                 if (users[p.phone]) return { ok: false, error: 'Số điện thoại này đã đăng ký.' };
-                if (p.role === 'artisan' && cyrb53(p.invite || '') !== ARTISAN_CODE_HASH) return { ok: false, error: 'Mã mời nghệ nhân không đúng.' };
-                users[p.phone] = { name: p.name, role: p.role, facilityId: p.facilityId || null, facilityName: p.facilityName || null, pw: cyrb53(p.password) };
+    if (Object.values(users).some(u => u.email === p.email)) return { ok: false, error: 'Email này đã đăng ký.' };
+    users[p.phone] = { name: p.name, email: p.email, role: p.role, facilityId: p.facilityId || null, facilityName: p.facilityName || null, pw: cyrb53(p.password) };
                 localStorage.setItem('sc_demo_users', JSON.stringify(users));
                 return { ok: true, token: 'demo', phone: p.phone, name: p.name, role: p.role, facilityId: p.facilityId || null, facilityName: p.facilityName || null, exp };
             }
-            const u = users[p.phone];
-            if (!u || u.pw !== cyrb53(p.password)) return { ok: false, error: 'Số điện thoại hoặc mật khẩu không đúng.' };
-            return { ok: true, token: 'demo', phone: p.phone, name: u.name, role: u.role, facilityId: u.facilityId || null, facilityName: u.facilityName || null, exp };
+            if (p.action === 'reset') return { ok: false, error: 'Chế độ thử nghiệm chưa gửi được email. Hãy kết nối Firebase để dùng tính năng này.' };
+    const phone = p.phone || Object.keys(users).find(k => users[k].email === p.email), u = users[phone];
+    if (!u || u.pw !== cyrb53(p.password)) return { ok: false, error: 'Email, số điện thoại hoặc mật khẩu không đúng.' };
+    return { ok: true, token: 'demo', phone, name: u.name, role: u.role, facilityId: u.facilityId || null, facilityName: u.facilityName || null, exp };
         }
         async function submitAuth() {
-            document.getElementById('auth-error').classList.add('hidden');
-            if (Date.now() < authLockUntil) return authError('Thao tác quá nhanh. Vui lòng đợi vài giây rồi thử lại.');
-            const reg = authMode === 'register';
-            const name = document.getElementById('auth-fullname').value.trim();
-            const phone = document.getElementById('auth-phone').value.replace(/\s/g, '');
-            const password = document.getElementById('auth-password').value;
-            const invite = document.getElementById('auth-code').value.trim();
-            if (reg && !name) return authError('Vui lòng nhập họ tên.');
-            if (!/^0\d{9}$/.test(phone)) return authError('Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.');
-            if (password.length < 8) return authError('Mật khẩu cần tối thiểu 8 ký tự.');
-            if (reg && selectedAuthRole === 'artisan' && !useFirebase && !invite) return authError('Vui lòng nhập mã mời nghệ nhân.');
-            let facilityId = '', facilityName = '';
-            if (reg && selectedAuthRole === 'artisan') {
-                facilityName = document.getElementById('auth-facility').value.replace(/\s+/g, ' ').trim();
-                if (!facilityName) return authError('Vui lòng nhập tên cơ sở sản xuất.');
-                if (facilityNameTaken(facilityName)) return authError('Tên cơ sở này đã có người đăng ký. Hãy ghi rõ hơn (thêm tên chủ cơ sở hoặc địa chỉ).');
-                facilityId = makeFacilityId(facilityName);
-            }
-            const btn = document.getElementById('auth-submit-btn'); btn.disabled = true;
-            const res = await authApi({ action: authMode, name, phone, password, role: selectedAuthRole, invite, facilityId, facilityName });
+    document.getElementById('auth-error').classList.add('hidden'); document.getElementById('auth-info').classList.add('hidden');
+    if (Date.now() < authLockUntil) return authError('Thao tác quá nhanh. Vui lòng đợi vài giây rồi thử lại.');
+    if (authMode === 'reset') return submitReset();
+    const reg = authMode === 'register';
+    const name = document.getElementById('auth-fullname').value.trim();
+    const ident = document.getElementById('auth-phone').value.trim();
+    const password = document.getElementById('auth-password').value;
+    let phone = '', email = '';
+    if (reg) {
+        phone = ident.replace(/\s/g, ''); email = document.getElementById('auth-email').value.trim().toLowerCase();
+        if (!name) return authError('Vui lòng nhập họ tên.');
+        if (!/^0\d{9}$/.test(phone)) return authError('Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.');
+        if (!EMAIL_RX.test(email)) return authError('Vui lòng nhập email hợp lệ để lấy lại mật khẩu khi quên.');
+    } else if (ident.includes('@')) {
+        email = ident.toLowerCase();
+        if (!EMAIL_RX.test(email)) return authError('Email chưa đúng định dạng.');
+    } else {
+        phone = ident.replace(/\s/g, '');
+        if (!/^0\d{9}$/.test(phone)) return authError('Hãy nhập email hoặc số điện thoại 10 chữ số, bắt đầu bằng 0.');
+    }
+    if (password.length < 8) return authError('Mật khẩu cần tối thiểu 8 ký tự.');
+    let facilityId = '', facilityName = '';
+    if (reg && selectedAuthRole === 'artisan') {
+        facilityName = document.getElementById('auth-facility').value.replace(/\s+/g, ' ').trim();
+        if (!facilityName) return authError('Vui lòng nhập tên cơ sở sản xuất.');
+        if (facilityNameTaken(facilityName)) return authError('Tên cơ sở này đã có người đăng ký. Hãy ghi rõ hơn (thêm tên chủ cơ sở hoặc địa chỉ).');
+        facilityId = makeFacilityId(facilityName);
+    }
+    const btn = document.getElementById('auth-submit-btn'); btn.disabled = true;
+            const res = await authApi({ action: authMode, name, phone, email, password, role: selectedAuthRole, facilityId, facilityName });
             btn.disabled = false;
             if (!res || !res.ok) { if (++authFails >= 5) { authLockUntil = Date.now() + 30000; authFails = 0; } return authError((res && res.error) || 'Có lỗi xảy ra. Vui lòng thử lại.'); }
             authFails = 0;
@@ -1869,7 +1941,7 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
             const _fid = res.role === 'artisan' ? (res.facilityId || facilityId || null) : null;
             session = { token: res.token, name: res.name, role: res.role, phone: res.phone, exp: res.exp, facilityId: _fid, facilityName: _fid ? (res.facilityName || facilityName || ((artisansDirectory.find(a => a.id === _fid) || {}).facility) || null) : null };
             localStorage.setItem('sc_session', JSON.stringify(session));
-            document.getElementById('auth-password').value = ''; document.getElementById('auth-code').value = '';
+            document.getElementById('auth-password').value = ''; authMode = 'login';
             applySession(); closeAuthModal();
             if (session.role === 'artisan') switchMainView('artisan');
   else if (session.role === 'admin') { switchMainView('admin'); notify('Xin chào quản trị viên ' + session.name + '.'); }
@@ -1879,7 +1951,27 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                 switchMainView('home'); notify('Xin chào ' + session.name + '! Thông tin của bạn sẽ được điền sẵn khi đặt hàng.');
             }
         }
-        function applySession() {
+        async function submitReset() {
+    const email = document.getElementById('auth-email').value.trim().toLowerCase();
+    if (!EMAIL_RX.test(email)) return authError('Vui lòng nhập email hợp lệ.');
+    const btn = document.getElementById('auth-submit-btn'); btn.disabled = true;
+    const res = await authApi({ action: 'reset', email });
+    btn.disabled = false;
+    if (!res || !res.ok) return authError((res && res.error) || 'Chưa gửi được thư. Vui lòng thử lại.');
+    const i = document.getElementById('auth-info');
+    i.textContent = 'Nếu email này đã đăng ký, thư đặt lại mật khẩu sẽ được gửi trong ít phút. Hãy kiểm tra cả mục thư rác. Tài khoản tạo bằng số điện thoại trước đây: đăng nhập rồi thêm email khôi phục.';
+    i.classList.remove('hidden');
+}
+async function addRecoveryEmail() {
+    const msg = document.getElementById('auth-addmail-msg'), email = document.getElementById('auth-addmail').value.trim().toLowerCase();
+    const say = (t, bad) => { msg.textContent = t; msg.className = 'text-xs ' + (bad ? 'text-rose-300' : 'text-emerald-300'); };
+    if (!EMAIL_RX.test(email)) return say('Email chưa đúng định dạng.', true);
+    const cu = useFirebase && firebase.auth().currentUser;
+    if (!cu) return say('Bạn cần đăng nhập lại để thêm email.', true);
+    try { await cu.verifyBeforeUpdateEmail(email); say('Đã gửi thư xác nhận tới ' + email + '. Hãy bấm liên kết trong thư, sau đó đăng nhập bằng email này.'); }
+    catch (e) { say(({ 'auth/requires-recent-login': 'Vì lý do bảo mật, hãy đăng xuất, đăng nhập lại rồi thử lại.', 'auth/email-already-in-use': 'Email này đã được dùng cho tài khoản khác.', 'auth/invalid-email': 'Email chưa đúng định dạng.' })[e.code] || 'Chưa gửi được thư. Vui lòng thử lại.', true); }
+}
+function applySession() {
             isArtisanLoggedIn = !!(session && session.role === 'artisan');
             currentArtisanName = (session && session.name) || 'Nghệ nhân';
             currentFacilityId = (session && session.role === 'artisan' && session.facilityId) || null;
@@ -2017,11 +2109,11 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                 <div onclick="selectArtisan('${art.id}')"
                      class="cursor-pointer p-3.5 rounded-2xl border transition space-y-1 ${isSelected ? 'bg-sc-gold/10 border-sc-gold/50 shadow-md' : 'bg-sc-red-950 border-sc-gold/25 hover:border-sc-gold/60'}">
                     <div class="flex flex-wrap items-center justify-between gap-1.5">
-                        <strong class="text-sm text-white">${art.name}</strong>
-                        <span class="text-xs px-2 py-0.5 rounded bg-sc-red-950 text-sc-gold font-mono border border-sc-gold/30">${art.vatId || 'Chưa có ang'}</span>
+                        <strong class="text-sm text-white">${esc(art.name)}</strong>
+                        <span class="text-xs px-2 py-0.5 rounded bg-sc-red-950 text-sc-gold font-mono border border-sc-gold/30">${esc(art.vatId || 'Chưa có ang')}</span>
                     </div>
-                    <div class="text-xs text-amber-100 font-medium">${art.facility}</div>
-                    <div class="text-xs text-amber-100">${art.experience}</div>
+                    <div class="text-xs text-amber-100 font-medium">${esc(art.facility)}${(typeof FAC_PROFILE !== 'undefined' && FAC_PROFILE[art.id] && FAC_PROFILE[art.id].approved) ? ' <span class="text-emerald-300 font-bold">✔ Đã duyệt</span>' : ''}</div>
+                    <div class="text-xs text-amber-100">${esc(art.experience)}</div>
                 </div>`;
             }).join('');
         }
@@ -2030,7 +2122,7 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
             selectedArtisanId = artId;
             const art = artisansDirectory.find(a => a.id === artId);
             if (art) {
-                document.getElementById('summary-artisan-name').innerText = art.name;
+                const _sn = document.getElementById('summary-artisan-name'); _sn.innerText = art.name + ' • ' + art.facility; _sn.className = 'text-sc-gold text-right';
             }
             renderArtisansSelector();
         }
@@ -2112,7 +2204,12 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                 return;
             }
 
-            const art = artisansDirectory.find(a => a.id === selectedArtisanId) || artisansDirectory[0];
+            const art = artisansDirectory.find(a => a.id === selectedArtisanId);
+            if (!art) {
+                notify('Vui lòng chọn nhà nghệ nhân bạn muốn đặt hàng ở Bước 2.');
+                const g = document.getElementById('artisans-selection-grid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
             const shipping = 30000;
             const orderCode = "ORD-2026-" + Math.floor(1000 + Math.random() * 9000);
             const nowStr = new Date().toLocaleString('vi-VN');
@@ -2168,7 +2265,7 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
             btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>Xác Nhận Đặt Mua & Đồng Bộ Google Sheet</span>`;
             updateRoleBasedButtons();
 
-            notify(`✅ Đặt hàng thành công!\nMã Hộ Chiếu Số Đơn Hàng: ${orderCode}\nNghệ nhân phụ trách: ${art.name} (${art.vatId})\nDữ liệu đã được đồng bộ sang Google Sheet quản lý của xưởng.`);
+            notify(`✅ Đặt hàng thành công!\nMã Hộ Chiếu Số Đơn Hàng: ${orderCode}\nNghệ nhân phụ trách: ${art.name}${art.vatId ? ' (' + art.vatId + ')' : ''}\nCơ sở: ${art.facility}\nDữ liệu đã được đồng bộ sang Google Sheet quản lý của xưởng.`);
 
             Object.keys(cartQuantities).forEach(k => cartQuantities[k] = 0);
             document.getElementById('checkout-order-form').reset();
@@ -2738,6 +2835,7 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
                         <span class="text-xs font-mono font-bold text-sc-gold">${esc(vat.id)} • Mẻ số ${vat.runNo || 1}</span>
                         <h3 class="font-heritage text-xl font-bold text-white">${esc(vat.sauceType)}</h3>
                         <p class="text-xs text-amber-100">${vat.fishKg || 0} kg ${esc(vat.fishType)} • ${vat.saltKg || 0} kg ${esc(vat.saltType || 'muối')} • đã sửa ${vat.editCount || 0} lần</p>
+                        ${typeof angStatusHtml === 'function' ? angStatusHtml(vat.id) : ''}
                     </div>
                     <div class="grid grid-cols-2 gap-2 text-sm">
                         <button type="button" onclick="openUpdatePanel('${vat.id}')" class="py-3 rounded-xl bg-sc-gold text-sc-red-950 font-extrabold hover:brightness-110 transition"><i class="fa-solid fa-pen mr-1.5"></i>Cập nhật nhật ký</button>
@@ -2801,7 +2899,7 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
         }
         document.addEventListener('input', e => { if (e.target && (e.target.id === 'art-fish-kg' || e.target.id === 'art-salt-kg')) updateRatioHint(); });
         function closeUpdatePanel() { document.getElementById('artisan-update-panel').classList.add('hidden'); }
-        function addNewVat() {
+        async function addNewVat() {
             const inp = document.getElementById('new-vat-id');
             let id = inp.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
             if (!id) { notify('Hãy nhập mã ang mới, ví dụ ANG-CVTS-01.'); return; }
@@ -2809,6 +2907,8 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
             if (!currentFacilityId) { notify('Tài khoản này chưa gắn với cơ sở. Hãy đăng xuất, đăng ký lại và chọn cơ sở của bạn.'); return; }
             const owner = getFacilityByVat(id);
             if (owner) { notify(owner.id === currentFacilityId ? 'Mã ang này đã có trong danh sách.' : 'Mã ang này đã thuộc cơ sở khác, hãy dùng mã khác.'); return; }
+            const _st = await angRemoteStatus(id);
+            if (_st === 'taken') { notify('Mã ang này đã thuộc cơ sở khác, hãy dùng mã khác.'); return; }
             claimVatForFacility(id, currentFacilityId);
             const mapObj = getAllVatsMap();
             const vat = mapObj[id] || createDefaultVatRecord(id);
@@ -2819,7 +2919,8 @@ td,th{vertical-align:top;text-align:left;padding-right:.75rem}
             mapObj[id] = vat; saveAllVatsMap(mapObj);
             inp.value = '';
             renderArtisanVats();
-            notify('✅ Đã thêm ' + id + '. Bấm "Cập nhật nhật ký" để nhập thông tin.');
+            registerAngRemote(id);
+            notify('✅ Đã gửi mã ' + id + ' lên. Người lắp đặt sẽ gắn Google Sheet cảm biến cho ang này. Bấm "Cập nhật nhật ký" để nhập thông tin.');
             openUpdatePanel(id);
         }
 
@@ -3030,24 +3131,10 @@ function iotSource(text) {
     const el = document.getElementById('iot-timestamp'); if (el) el.innerText = text;
 }
 function fetchIotTelemetryFromSheet() {
-    gviz(`https://docs.google.com/spreadsheets/d/${IOT_SENSOR_SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:CALLBACK&_=${Date.now()}`, res => {
-        if (window.iotSimulating || !res.table) return;
-        const labels = res.table.cols.map(c => (c.label || '').toLowerCase());
-        const col = (...k) => labels.findIndex(l => k.every(x => l.includes(x)));
-        const map = { time: col('thời gian'), tempAng: col('nhiệt', 'chượp'), salinity: col('mặn'), turbidity: col('trong') };
-        if (Object.values(map).some(i => i < 0)) { iotSource('Số liệu minh họa, chưa phải số đo thật'); return; }
-        const val = (r, i) => r.c[i] ? r.c[i].v : null;
-        const rows = res.table.rows.slice(-8).map(r => ({ time: (r.c[map.time] || {}).f || val(r, map.time), tempAng: val(r, map.tempAng), salinity: val(r, map.salinity), turbidity: val(r, map.turbidity) }));
-        if (!rows.length) return;
-        const last = rows[rows.length - 1];
-        [['iot-temp-ang', last.tempAng, ' °C'], ['iot-salinity', last.salinity, ' %'], ['iot-turbidity', last.turbidity, ' %']].forEach(([id, v, u]) => document.getElementById(id).innerText = v === null ? '--' : v + u);
-        ['iot-temp-air', 'iot-humi-air'].forEach(id => document.getElementById(id).innerText = '--');
-        document.getElementById('iot-rain-status-badge').innerText = last.salinity !== null && last.salinity <= 12 ? 'CẢNH BÁO: độ mặn ≤ 12%' : last.tempAng > 47 ? 'CẢNH BÁO: quá nhiệt > 47°C' : 'Số đo từ trạm (dùng chung, chưa tách theo ang)';
-        window.iotRows = rows; renderIotChart();
-        document.getElementById('artisan-sensors').innerHTML = '<div class="overflow-x-auto"><table class="w-full min-w-[28rem] text-left"><tr><th>Thời gian</th><th>Nhiệt độ chượp (°C)</th><th>Độ mặn (%)</th><th>Độ trong (%)</th></tr>' + rows.slice().reverse().map(r => `<tr>${[r.time, r.tempAng, r.salinity, r.turbidity].map(x => `<td class="py-2">${esc(String(x ?? '--'))}</td>`).join('')}</tr>`).join('') + '</table></div>'; iotSource('Số đo từ Sheet lúc ' + last.time);
-    });
+    if (!window.iotSimulating) loadTelemetry(activeVatId, 'dpp');
+    if (sensorAngId) loadTelemetry(sensorAngId, 'artisan');
 }
-function pushVat() { if (!useFirebase) notify('Mới lưu trên máy này (chưa cấu hình Firebase).'); }
+function pushVat() {}
 window.addEventListener('load', () => {
     iotSource('Số liệu minh họa, chưa phải số đo thật');
     fetchIotTelemetryFromSheet();
@@ -3076,35 +3163,292 @@ if (useFirebase && ORDER_SHEET_URL) {
         setTimeout(load, 1500); timer = setInterval(load, 60000);
     });
 }
-// Nhật ký ang lưu ở Firestore
-if (useFirebase) {
-    const col = firebase.firestore().collection('vats'), saveLocal = saveAllVatsMap, sent = {};
-    saveAllVatsMap = function (map) {
-        saveLocal(map);
-        if (!session || session.role !== 'artisan' || !currentFacilityId) return;
-        const mine = myFacilityVatIds() || [];
-        mine.forEach(id => {
-            if (!map[id]) return;
-            const text = JSON.stringify(map[id]);
-            if (sent[id] === text) return;
-            sent[id] = text;
-            col.doc(id).set({ ...JSON.parse(text), id, facilityId: currentFacilityId })
-                .catch(() => { delete sent[id]; notify('Ang ' + id + ' chưa lưu được lên Firebase.'); });
-        });
-    };
-    col.onSnapshot(q => {
-        const map = getAllVatsMap();
-        q.docs.forEach(d => {
-            const v = d.data(); map[v.id] = v; sent[v.id] = JSON.stringify(v);
-            const f = artisansDirectory.find(a => a.id === v.facilityId);
-            if (f && !f.vatIds.includes(v.id)) f.vatIds.push(v.id);
-        });
-        localStorage.setItem('sc_all_vats_map_v2', JSON.stringify(map));
-        renderArtisanVats();
-        const batch = new URLSearchParams(location.search).get('batch');
-        if (batch && map[batch]) syncStageConfigToUI(batch);
-    }, () => notify('Chưa tải được dữ liệu ang từ Firebase.'));
+// ===== Ang: mã ang do nghệ nhân gửi lên, người lắp đặt (admin) gắn link Google Sheet cho từng ang =====
+// Không dùng Firebase cho dữ liệu ang. Danh mục ang + link Sheet nằm ở AngRegistry.gs (Google Sheet).
+let ANG_LINKS = {}, ANG_REG = {}, sensorAngId = null, _telLast = { id: null, t: 0 };
+try { ANG_LINKS = JSON.parse(localStorage.getItem('sc_ang_links') || '{}'); ANG_REG = JSON.parse(localStorage.getItem('sc_ang_reg') || '{}'); } catch (e) {}
+function saveAngLocal() { try { localStorage.setItem('sc_ang_links', JSON.stringify(ANG_LINKS)); localStorage.setItem('sc_ang_reg', JSON.stringify(ANG_REG)); } catch (e) {} }
+function parseSheetUrl(u) {
+    const m = String(u || '').match(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+    if (!m) return null;
+    const g = String(u).match(/[?#&]gid=(\d+)/);
+    return { id: m[1], gid: g ? g[1] : null };
 }
+function angStatusHtml(id) {
+    return ANG_LINKS[id]
+        ? '<p class="text-xs text-emerald-300"><i class="fa-solid fa-link mr-1"></i>Đã gắn Google Sheet cảm biến</p>'
+        : '<p class="text-xs text-amber-300"><i class="fa-solid fa-hourglass-half mr-1"></i>Chờ người lắp đặt gắn Google Sheet</p>';
+}
+function angCol() { return firebase.firestore().collection('angs'); }
+async function angRemoteStatus(id) {
+    if (!useFirebase) return 'offline';
+    try {
+        const d = await angCol().doc(id).get();
+        if (!d.exists) return 'free';
+        return d.data().facilityId === currentFacilityId ? 'mine' : 'taken';
+    } catch (e) { return 'offline'; }
+}
+function blankVat(id, v) {
+    const r = createDefaultVatRecord(id);
+    Object.assign(r, { fishKg: 0, saltKg: 0, stirCount: 0, fishType: 'Chưa cập nhật', saltType: 'Chưa cập nhật', sauceType: 'Chưa cập nhật', editCount: 0, editHistory: [], webHistory: [], runNo: 1, facility: (v && v.facility) || r.facility, facilityId: (v && v.facilityId) || null });
+    r.stage1 = { status: 'active', start: '', end: '', fishPct: 0, saltPct: 0, otherName: '', note: '' };
+    r.stage2 = { status: 'none', start: '', end: '', note: '' };
+    r.stage3 = { status: 'none', start: '', end: '', note: '' };
+    return r;
+}
+async function registerAngRemote(id) {
+    const fac = getFacilityByVat(id);
+    ANG_REG[id] = Object.assign({}, ANG_REG[id], { facilityId: currentFacilityId, facility: fac ? fac.facility : '', artisan: currentArtisanName, sent: false });
+    saveAngLocal();
+    if (!useFirebase) return;
+    try {
+        const st = await angRemoteStatus(id);
+        if (st === 'mine') { ANG_REG[id].sent = true; saveAngLocal(); return; }
+        if (st !== 'free') throw new Error('offline');
+        await angCol().doc(id).set({ facilityId: currentFacilityId || '', facility: ANG_REG[id].facility, artisan: currentArtisanName || '', sheetUrl: '', updatedAt: Date.now() });
+        ANG_REG[id].sent = true; saveAngLocal();
+    } catch (e) { notify('Chưa gửi được mã ang ' + id + ' lên máy chủ. Mở lại trang này sau để gửi lại.'); }
+}
+async function flushPendingAng() {
+    if (!currentFacilityId || !useFirebase) return;
+    for (const id of Object.keys(ANG_REG)) { const v = ANG_REG[id]; if (v.sent === false && v.facilityId === currentFacilityId) await registerAngRemote(id); }
+}
+function applyRegs(regs) {
+    const map = getAllVatsMap(), toClaim = [];
+    let added = false;
+    Object.keys(regs).forEach(id => {
+        if (!/^[A-Z0-9_-]{3,40}$/.test(id)) return;
+        const v = regs[id] || {};
+        ANG_REG[id] = Object.assign({}, ANG_REG[id], { facilityId: v.facilityId, facility: v.facility, artisan: v.artisan, sent: true });
+        if (v.sheetUrl) ANG_LINKS[id] = { url: v.sheetUrl, ts: v.updatedAt }; else delete ANG_LINKS[id];
+        if (!v.facilityId) return;
+        if (!artisansDirectory.some(a => a.id === v.facilityId)) registerFacility(v.facilityId, v.facility || 'Cơ sở', v.artisan);
+        const f = artisansDirectory.find(a => a.id === v.facilityId);
+        if (f && !f.vatIds.includes(id)) {
+            if (!map[id]) { map[id] = blankVat(id, v); added = true; }
+            toClaim.push([id, v.facilityId]);
+        }
+    });
+    if (added) saveAllVatsMap(map);
+    toClaim.forEach(([id, fid]) => claimVatForFacility(id, fid));
+    saveAngLocal(); renderArtisansSelector(); renderArtisanVats(); renderAdminAng(); fetchIotTelemetryFromSheet();
+}
+let _angUnsub = null;
+function registryFetch() {
+    if (!useFirebase || _angUnsub) return;
+    _angUnsub = angCol().onSnapshot(q => {
+        const regs = {}; q.docs.forEach(d => { regs[d.id] = d.data(); });
+        applyRegs(regs); flushPendingAng();
+    }, () => { _angUnsub = null; notify('Chưa tải được danh sách ang. Hãy kiểm tra Rules của collection "angs" trong Firestore.'); });
+}
+
+// ----- Admin: gắn / gỡ link Google Sheet -----
+function renderAdminAng() {
+    const box = document.getElementById('adm-ang-list'); if (!box) return;
+    const warn = document.getElementById('adm-ang-warn');
+    warn.classList.toggle('hidden', useFirebase);
+    if (!useFirebase) warn.innerText = 'Chưa kết nối Firebase: chỉ thấy và lưu được ang trên máy này, người dân quét tem trên máy khác sẽ chưa thấy số đo.';
+    const ids = Array.from(new Set([].concat(Object.keys(ANG_REG), Object.keys(ANG_LINKS), ...artisansDirectory.map(a => a.vatIds))));
+    const onlyPending = document.getElementById('adm-ang-pending').checked;
+    const list = ids.filter(id => !onlyPending || !ANG_LINKS[id]).sort((a, b) => (!!ANG_LINKS[a]) - (!!ANG_LINKS[b]) || a.localeCompare(b));
+    box.innerHTML = list.length ? list.map(id => {
+        const fac = (ANG_REG[id] && ANG_REG[id].facility) || (getFacilityByVat(id) || {}).facility || '—', l = ANG_LINKS[id];
+        return `<div data-ang-row class="rounded-2xl border border-sc-gold/25 bg-sc-red-950/60 p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><span class="font-mono font-bold text-sc-gold">${esc(id)}</span><span class="text-xs text-amber-100 ml-2">${esc(fac)}</span></div>
+                <span class="text-xs px-2 py-0.5 rounded ${l ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${l ? 'Đã gắn Sheet' : 'Chờ gắn Sheet'}</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+                <input type="url" value="${esc(l ? l.url : '')}" placeholder="Dán link Google Sheet của ang này" class="flex-1 px-3 py-2.5 rounded-xl bg-sc-red-950 text-white border border-sc-gold/30 text-sm">
+                <button type="button" onclick="saveAdminAngLink('${id}', this)" class="px-4 py-2.5 rounded-xl bg-sc-gold text-sc-red-950 font-bold text-sm">Lưu link</button>
+                ${l ? `<button type="button" onclick="clearAdminAngLink('${id}', this)" class="px-4 py-2.5 rounded-xl bg-sc-red-900 text-rose-300 border border-rose-400/40 font-semibold text-sm">Gỡ</button>` : ''}
+            </div></div>`;
+    }).join('') : '<p class="text-sm text-amber-100">Chưa có ang nào.</p>';
+}
+async function saveAdminAngLink(id, btn) {
+    if (!(session && session.role === 'admin')) { notify('Chỉ tài khoản quản trị mới gắn được link.'); return; }
+    const url = btn.closest('[data-ang-row]').querySelector('input').value.trim();
+    if (url && !parseSheetUrl(url)) { notify('Link chưa đúng. Hãy dán link dạng https://docs.google.com/spreadsheets/d/...'); return; }
+    try {
+        if (useFirebase) {
+            const r = ANG_REG[id] || {}, fac = getFacilityByVat(id);
+            await angCol().doc(id).set({ sheetUrl: url, updatedAt: Date.now(), facilityId: r.facilityId || (fac ? fac.id : ''), facility: r.facility || (fac ? fac.facility : ''), artisan: r.artisan || '' }, { merge: true });
+        } else notify('Chưa kết nối Firebase nên link chỉ lưu trên máy này.');
+        if (url) ANG_LINKS[id] = { url, ts: Date.now() }; else delete ANG_LINKS[id];
+        saveAngLocal(); renderAdminAng(); renderArtisanVats();
+        if (activeVatId === id) loadTelemetry(id, 'dpp');
+        notify(url ? '✅ Đã gắn Google Sheet cho ' + id : 'Đã gỡ link của ' + id);
+    } catch (e) {
+        notify(e && e.code === 'permission-denied' ? 'Máy chủ không cho lưu: tài khoản này chưa có role = admin trong Firestore (users).' : 'Chưa lưu được, hãy thử lại.');
+    }
+}
+function clearAdminAngLink(id, btn) { btn.closest('[data-ang-row]').querySelector('input').value = ''; saveAdminAngLink(id, btn); }
+
+// ----- Số đo cảm biến theo từng ang (đọc từ Sheet của chính ang đó) -----
+function telemetryRows(res) {
+    if (!res || !res.table) return { error: 'Không đọc được Sheet. Hãy chia sẻ Sheet ở chế độ "Bất kỳ ai có đường liên kết đều xem được".' };
+    const labels = res.table.cols.map(c => (c.label || '').toLowerCase());
+    const col = (...k) => labels.findIndex(l => k.every(x => l.includes(x)));
+    const map = { time: col('thời gian'), tempAng: col('nhiệt', 'chượp'), salinity: col('mặn'), turbidity: col('trong') };
+    if (Object.values(map).some(i => i < 0)) return { error: 'Sheet chưa đúng cột. Cần có: Thời gian, Nhiệt độ chượp, Độ mặn, Độ trong.' };
+    const val = (r, i) => r.c[i] ? r.c[i].v : null;
+    const rows = res.table.rows.slice(-8).map(r => ({ time: (r.c[map.time] || {}).f || val(r, map.time), tempAng: val(r, map.tempAng), salinity: val(r, map.salinity), turbidity: val(r, map.turbidity) }));
+    return rows.length ? { rows } : { error: 'Sheet chưa có dòng số đo nào.' };
+}
+function loadTelemetry(vatId, where) {
+    if (!vatId) return;
+    const show = (msg, rows) => {
+        if (where === 'dpp') {
+            if (activeVatId !== vatId || window.iotSimulating) return;
+            const set = (id, v, u) => { const el = document.getElementById(id); if (el) el.innerText = v === null || v === undefined ? '--' : v + u; };
+            if (msg) {
+                window.iotRows = null;
+                ['iot-temp-ang', 'iot-salinity', 'iot-turbidity', 'iot-temp-air', 'iot-humi-air'].forEach(id => set(id, null, ''));
+                document.getElementById('iot-rain-status-badge').innerText = msg;
+                iotSource(msg + ' (biểu đồ chỉ là minh họa)');
+            } else {
+                const last = rows[rows.length - 1];
+                set('iot-temp-ang', last.tempAng, ' °C'); set('iot-salinity', last.salinity, ' %'); set('iot-turbidity', last.turbidity, ' %');
+                set('iot-temp-air', null, ''); set('iot-humi-air', null, '');
+                document.getElementById('iot-rain-status-badge').innerText = last.salinity !== null && last.salinity <= 12 ? 'CẢNH BÁO: độ mặn ≤ 12%' : last.tempAng > 47 ? 'CẢNH BÁO: quá nhiệt > 47°C' : 'Số đo từ cảm biến của ang ' + vatId;
+                iotSource('Số đo thật từ Google Sheet của ' + vatId + ' • ' + new Date().toLocaleTimeString('vi-VN'));
+                window.iotRows = rows;
+            }
+            renderIotChart();
+        } else {
+            if (sensorAngId !== vatId) return;
+            const box = document.getElementById('artisan-sensors'); if (!box) return;
+            box.innerHTML = msg ? '<p class="text-amber-100 text-sm">' + esc(msg) + '</p>'
+                : '<div class="overflow-x-auto"><table class="w-full min-w-[28rem] text-left"><tr><th>Thời gian</th><th>Nhiệt độ chượp (°C)</th><th>Độ mặn (%)</th><th>Độ trong (%)</th></tr>' + rows.slice().reverse().map(r => `<tr>${[r.time, r.tempAng, r.salinity, r.turbidity].map(x => `<td class="py-2">${esc(String(x ?? '--'))}</td>`).join('')}</tr>`).join('') + '</table></div>';
+        }
+    };
+    const sp = ANG_LINKS[vatId] && parseSheetUrl(ANG_LINKS[vatId].url);
+    if (!sp) { show('Ang này chưa được gắn Google Sheet cảm biến'); return; }
+    let answered = false;
+    const t = setTimeout(() => { if (!answered) show('Chưa kết nối được Google Sheet của ang này'); }, 12000);
+    gviz(`https://docs.google.com/spreadsheets/d/${sp.id}/gviz/tq?${sp.gid ? 'gid=' + sp.gid + '&' : ''}tqx=out:json;responseHandler:CALLBACK&_=${Date.now()}`, res => {
+        answered = true; clearTimeout(t);
+        const r = telemetryRows(res);
+        r.error ? show(r.error) : show(null, r.rows);
+    });
+}
+function refreshSensorSelect() {
+    const sel = document.getElementById('sensor-ang-select'); if (!sel) return;
+    const mine = myFacilityVatIds();
+    const all = Object.keys(getAllVatsMap()).filter(id => !mine || mine.includes(id));
+    sel.innerHTML = all.length ? all.map(id => `<option value="${esc(id)}">${esc(id)}${ANG_LINKS[id] ? '' : ' (chưa gắn Sheet)'}</option>`).join('') : '<option value="">Chưa có ang</option>';
+    if (!all.includes(sensorAngId)) sensorAngId = all.find(id => ANG_LINKS[id]) || all[0] || null;
+    sel.value = sensorAngId || '';
+    if (sensorAngId && sel.dataset.loaded !== sensorAngId) { sel.dataset.loaded = sensorAngId; loadTelemetry(sensorAngId, 'artisan'); }
+    else if (!sensorAngId) { const b = document.getElementById('artisan-sensors'); if (b) b.innerText = 'Chưa có ang nào.'; }
+}
+
+// ===== Giới thiệu cơ sở: nghệ nhân viết -> admin duyệt; khách chỉ thấy bản đã duyệt =====
+let FAC_PROFILE = {};
+try { FAC_PROFILE = JSON.parse(localStorage.getItem('sc_fac_profiles') || '{}'); } catch (e) {}
+function saveFacLocal() { try { localStorage.setItem('sc_fac_profiles', JSON.stringify(FAC_PROFILE)); } catch (e) {} }
+function facCol() { return firebase.firestore().collection('facilities'); }
+function applyProfileToDirectory(id, d) {
+    if (!d) return;
+    if (!artisansDirectory.some(a => a.id === id) && d.facility) registerFacility(id, d.facility, d.artisan);
+    const f = artisansDirectory.find(a => a.id === id);
+    if (f && d.approved) { if (d.approved.experience) f.experience = d.approved.experience; f.legal = d.approved.legal || ''; }
+}
+Object.keys(FAC_PROFILE).forEach(id => applyProfileToDirectory(id, FAC_PROFILE[id]));
+function applyProfiles(docs) {
+    Object.keys(docs).forEach(id => { FAC_PROFILE[id] = docs[id]; applyProfileToDirectory(id, docs[id]); });
+    saveFacLocal(); renderArtisansSelector(); renderProfileForm(); renderAdminProfiles();
+    try { syncStageConfigToUI(activeVatId); } catch (e) {}
+}
+let _profUnsub = null;
+function profileFetch() {
+    if (!useFirebase || _profUnsub) return;
+    _profUnsub = facCol().onSnapshot(q => { const o = {}; q.docs.forEach(d => { o[d.id] = d.data(); }); applyProfiles(o); },
+        () => { _profUnsub = null; notify('Chưa tải được giới thiệu cơ sở. Hãy kiểm tra Rules của collection "facilities" trong Firestore.'); });
+}
+function renderProfileForm() {
+    const expEl = document.getElementById('prof-exp'), legEl = document.getElementById('prof-legal');
+    if (!expEl || !currentFacilityId) return;
+    const f = artisansDirectory.find(a => a.id === currentFacilityId) || {}, p = FAC_PROFILE[currentFacilityId] || {};
+    const st = document.getElementById('prof-status'), note = document.getElementById('prof-note');
+    const src = p.pending || p.approved || { experience: f.experience === 'Cơ sở mới đăng ký' ? '' : (f.experience || ''), legal: f.legal || '' };
+    if (document.activeElement !== expEl && document.activeElement !== legEl) { expEl.value = src.experience || ''; legEl.value = src.legal || ''; }
+    let txt = 'Chưa gửi', cls = 'bg-sc-red-950 text-amber-100', msg = '';
+    if (p.pending) { txt = 'Chờ duyệt'; cls = 'bg-amber-500/20 text-amber-300'; msg = 'Đã gửi, đang chờ quản trị viên duyệt. Khách đang thấy bản đã duyệt trước đó (nếu có).'; }
+    else if (p.rejected) { txt = 'Bị từ chối'; cls = 'bg-rose-500/20 text-rose-300'; msg = 'Lý do: ' + (p.rejected.reason || 'chưa đủ thông tin') + '. Hãy sửa rồi gửi lại.'; }
+    else if (p.approved) { txt = 'Đã duyệt'; cls = 'bg-emerald-500/20 text-emerald-300'; msg = 'Nội dung này đang hiển thị cho khách.'; }
+    st.innerText = txt; st.className = 'text-xs px-2 py-0.5 rounded ' + cls; note.innerText = msg;
+}
+async function submitProfile() {
+    if (!currentFacilityId) { notify('Tài khoản này chưa gắn với cơ sở.'); return; }
+    const experience = document.getElementById('prof-exp').value.trim(), legal = document.getElementById('prof-legal').value.trim();
+    if (!experience && !legal) { notify('Hãy nhập giới thiệu hoặc giấy chứng nhận.'); return; }
+    const f = artisansDirectory.find(a => a.id === currentFacilityId) || {};
+    const pending = { experience, legal, ts: Date.now() };
+    try {
+        if (useFirebase) await facCol().doc(currentFacilityId).set({ facility: f.facility || '', artisan: currentArtisanName || '', pending, rejected: null, updatedAt: Date.now() }, { merge: true });
+        else notify('Chưa kết nối Firebase nên chỉ lưu trên máy này.');
+        FAC_PROFILE[currentFacilityId] = Object.assign({}, FAC_PROFILE[currentFacilityId], { facility: f.facility, artisan: currentArtisanName, pending, rejected: null });
+        saveFacLocal(); renderProfileForm(); renderAdminProfiles();
+        notify('✅ Đã gửi duyệt. Trong lúc chờ, cơ sở vẫn dùng bình thường.');
+    } catch (e) {
+        notify(e && e.code === 'permission-denied' ? 'Máy chủ không cho gửi. Hãy kiểm tra Rules của "facilities" và hồ sơ tài khoản có facilityId.' : 'Chưa gửi được, hãy thử lại.');
+    }
+}
+function renderAdminProfiles() {
+    const box = document.getElementById('adm-prof-list'); if (!box) return;
+    const all = document.getElementById('adm-prof-all').checked;
+    const ids = artisansDirectory.map(a => a.id).filter(id => all || (FAC_PROFILE[id] && FAC_PROFILE[id].pending))
+        .sort((a, b) => (!(FAC_PROFILE[a] && FAC_PROFILE[a].pending)) - (!(FAC_PROFILE[b] && FAC_PROFILE[b].pending)));
+    const inp = 'w-full px-3 py-2.5 rounded-xl bg-sc-red-950 text-white border border-sc-gold/30 text-sm';
+    box.innerHTML = ids.length ? ids.map(id => {
+        const f = artisansDirectory.find(a => a.id === id), p = FAC_PROFILE[id] || {};
+        const cur = p.pending || p.approved || { experience: f.experience === 'Cơ sở mới đăng ký' ? '' : f.experience, legal: f.legal };
+        const chip = p.pending ? ['Chờ duyệt', 'bg-amber-500/20 text-amber-300'] : p.approved ? ['Đã duyệt', 'bg-emerald-500/20 text-emerald-300'] : ['Chưa có hồ sơ', 'bg-sc-red-950 text-amber-100'];
+        return `<div data-prof-row="${esc(id)}" class="rounded-2xl border border-sc-gold/25 bg-sc-red-950/60 p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><strong class="text-white">${esc(f.facility)}</strong><span class="text-xs text-amber-100 ml-2">${esc(f.name)}</span></div>
+                <span class="text-xs px-2 py-0.5 rounded ${chip[1]}">${chip[0]}</span>
+            </div>
+            <p class="text-xs text-amber-100">Đang hiển thị cho khách: ${esc(f.experience || '—')} • ${esc(f.legal || 'chưa có giấy')}</p>
+            <input data-k="exp" type="text" maxlength="160" value="${esc(cur.experience || '')}" placeholder="Giới thiệu ngắn" class="${inp}">
+            <input data-k="legal" type="text" maxlength="120" value="${esc(cur.legal || '')}" placeholder="Giấy chứng nhận (đã đối chiếu với cơ quan cấp)" class="${inp}">
+            <div class="flex flex-col sm:flex-row gap-2">
+                <button type="button" onclick="approveProfile('${esc(id)}', this)" class="px-4 py-2.5 rounded-xl bg-sc-gold text-sc-red-950 font-bold text-sm">Duyệt và hiển thị</button>
+                ${p.pending ? `<input data-k="reason" type="text" placeholder="Lý do từ chối" class="flex-1 ${inp}"><button type="button" onclick="rejectProfile('${esc(id)}', this)" class="px-4 py-2.5 rounded-xl bg-sc-red-900 text-rose-300 border border-rose-400/40 font-semibold text-sm">Từ chối</button>` : ''}
+            </div></div>`;
+    }).join('') : '<p class="text-sm text-amber-100">Không có hồ sơ nào đang chờ duyệt.</p>';
+}
+async function _saveProfileDecision(id, btn, build) {
+    if (!(session && session.role === 'admin')) { notify('Chỉ tài khoản quản trị mới duyệt được.'); return; }
+    const row = btn.closest('[data-prof-row]'), val = k => { const e = row.querySelector('[data-k="' + k + '"]'); return e ? e.value.trim() : ''; };
+    const f = artisansDirectory.find(a => a.id === id) || {}, now = Date.now();
+    const patch = Object.assign({ facility: f.facility || '', artisan: f.name || '', updatedAt: now }, build(val, now));
+    try {
+        if (useFirebase) await facCol().doc(id).set(patch, { merge: true });
+        else notify('Chưa kết nối Firebase nên chỉ lưu trên máy này.');
+        FAC_PROFILE[id] = Object.assign({}, FAC_PROFILE[id], patch); applyProfileToDirectory(id, FAC_PROFILE[id]);
+        saveFacLocal(); renderArtisansSelector(); renderProfileForm(); renderAdminProfiles();
+        notify('✅ Đã lưu.');
+    } catch (e) { notify(e && e.code === 'permission-denied' ? 'Máy chủ không cho lưu: tài khoản chưa có role = admin trong Firestore (users).' : 'Chưa lưu được, hãy thử lại.'); }
+}
+function approveProfile(id, btn) {
+    _saveProfileDecision(id, btn, (val, now) => ({ approved: { experience: val('exp'), legal: val('legal'), ts: now, by: (session && session.name) || '' }, pending: null, rejected: null }));
+}
+function rejectProfile(id, btn) {
+    _saveProfileDecision(id, btn, (val, now) => ({ pending: null, rejected: { reason: val('reason') || 'Chưa đủ thông tin', ts: now } }));
+}
+(function hookAng() {
+    const _rav = renderArtisanVats;
+    renderArtisanVats = function () { _rav.apply(this, arguments); refreshSensorSelect(); renderProfileForm(); };
+    const _sync = syncStageConfigToUI;
+    syncStageConfigToUI = function () {
+        const r = _sync.apply(this, arguments);
+        try { if (!window.iotSimulating && (_telLast.id !== activeVatId || Date.now() - _telLast.t > 20000)) { _telLast = { id: activeVatId, t: Date.now() }; loadTelemetry(activeVatId, 'dpp'); } } catch (e) {}
+        return r;
+    };
+    window.addEventListener('load', () => { registryFetch(); profileFetch(); });
+})();
 </script>
 <script>
 // Thu gọn phần chi tiết trên hộ chiếu số
@@ -3126,61 +3470,97 @@ openQrPrintModal = function () {
 };
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
-<div id="scan-modal" role="dialog" aria-label="Quét mã QR" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-  <div class="bg-sc-red-900 rounded-2xl p-4 w-full max-w-md space-y-3 max-h-full overflow-y-auto">
-    <h3 class="text-xl font-bold">Quét mã QR trên chai</h3>
-    <div id="scan-area"></div>
-    <p id="scan-msg" aria-live="polite"></p>
-    <label class="block">Hoặc chọn ảnh chụp mã QR<input type="file" accept="image/*" class="w-full" onchange="scanFile(this)"></label>
-    <button type="button" onclick="closeScanner()" class="w-full rounded-xl bg-sc-gold text-sc-red-950 font-bold">Đóng</button>
+<div id="scan-modal" role="dialog" aria-modal="true" aria-label="Quét mã QR" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+ <div class="bg-sc-red-900 border border-sc-gold/40 rounded-2xl p-4 w-full max-w-md space-y-3 max-h-full overflow-y-auto">
+  <div class="flex items-center justify-between gap-3">
+   <h3 class="text-xl font-bold">Quét mã QR trên chai</h3>
+   <button type="button" onclick="closeScanner()" aria-label="Đóng" class="shrink-0 w-11 h-11 rounded-xl bg-sc-red-800 text-sc-gold-light border border-sc-gold/30"><i class="fa-solid fa-xmark"></i></button>
   </div>
+  <div class="relative rounded-xl overflow-hidden bg-black min-h-[12rem]">
+   <div id="scan-area"></div>
+   <div id="scan-frame" class="hidden pointer-events-none absolute inset-[12%] rounded-xl border-2 border-sc-gold/80"></div>
+  </div>
+  <p id="scan-msg" aria-live="polite" class="text-sm text-amber-100"></p>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm font-semibold">
+   <label class="flex items-center justify-center gap-2 min-h-[44px] px-3 py-2 rounded-xl bg-sc-gold text-sc-red-950 cursor-pointer text-center"><i class="fa-solid fa-camera"></i>Chụp mã bằng camera điện thoại<input type="file" accept="image/*" capture="environment" class="sr-only" onchange="scanFile(this)"></label>
+   <label class="flex items-center justify-center gap-2 min-h-[44px] px-3 py-2 rounded-xl bg-sc-red-800 text-sc-gold-light border border-sc-gold/30 cursor-pointer text-center"><i class="fa-solid fa-image"></i>Chọn ảnh có mã QR<input type="file" accept="image/*" class="sr-only" onchange="scanFile(this)"></label>
+  </div>
+ </div>
 </div>
 <script>
 // ĐIỀN ĐÚNG THEO GIẤY CHỨNG NHẬN. Để trống thì web ghi "Đang cập nhật".
 const PROOFS = [
-    { title: 'Chứng nhận OCOP 3 sao', img: 'https://lh3.googleusercontent.com/d/1TerIrnLeWuYXB4k8xRFljarRr1zTbjh1=w1600', number: '', issuer: '', issued: '', expires: '' },
-    { title: 'Chứng nhận an toàn thực phẩm', img: 'https://lh3.googleusercontent.com/d/1fqrc8sDRizmHv2JEl3jhuPSMX18BEXap=w1600', number: '', issuer: '', issued: '', expires: '' }
+    { facilityId: 'art-manh', title: 'Chứng nhận OCOP 3 sao', img: 'https://lh3.googleusercontent.com/d/1TerIrnLeWuYXB4k8xRFljarRr1zTbjh1=w1600', number: '', issuer: '', issued: '', expires: '' },
+    { facilityId: 'art-manh', title: 'Chứng nhận an toàn thực phẩm', img: 'https://lh3.googleusercontent.com/d/1fqrc8sDRizmHv2JEl3jhuPSMX18BEXap=w1600', number: '', issuer: '', issued: '', expires: '' }
 ];
-document.getElementById('proof-list').innerHTML = PROOFS.map(p => `<div class="glass-card rounded-2xl p-4 space-y-2">
-    <h3 class="text-xl font-bold">${p.title}</h3>
-    <a href="${p.img}" target="_blank" rel="noopener"><img src="${p.img}" alt="${p.title}" loading="lazy" class="w-full h-80 object-contain bg-white rounded-xl"></a>
-    ${[['Số', p.number], ['Cơ quan cấp', p.issuer], ['Ngày cấp', p.issued], ['Hiệu lực đến', p.expires]].map(([k, v]) => `<div><strong>${k}:</strong> ${v || 'Đang cập nhật'}</div>`).join('')}
-</div>`).join('');
 
-let scanner = null, scanning = false;
+let scanner = null, scanning = false, lastBad = 0;
+const scanMsg = (t, bad) => { const m = document.getElementById('scan-msg'); m.textContent = t; m.className = 'text-sm ' + (bad ? 'text-rose-300 font-semibold' : 'text-amber-100'); };
+// Nhận tem SaChau-Sense: đường dẫn có ?batch=..., hoặc mã lô in trần (ví dụ ANG-MANHSANH-01)
+function qrToParams(text) {
+    text = String(text || '').trim();
+    let q = null; try { q = new URL(text).searchParams; } catch (e) {}
+    if (q && q.get('batch')) {
+        const k = new URLSearchParams(); ['batch', 'run', 'tem', 'c'].forEach(n => { if (q.get(n)) k.set(n, q.get(n)); }); return k;
+    }
+    return /^[A-Za-z0-9_-]{4,40}$/.test(text) ? new URLSearchParams({ batch: text }) : null;
+}
 function onQr(text) {
-    let q; try { q = new URL(text).searchParams; } catch (e) {}
-    if (!q || !q.get('batch')) { document.getElementById('scan-msg').textContent = 'Đây không phải mã tem SaChau-Sense.'; return; }
-    const keep = new URLSearchParams();
-    ['batch', 'run', 'tem', 'c'].forEach(k => { if (q.get(k)) keep.set(k, q.get(k)); });
-    closeScanner().then(() => location.assign(location.pathname + '?' + keep));
+    const k = qrToParams(text);
+    if (!k) { if (Date.now() - lastBad > 1500) { lastBad = Date.now(); scanMsg('Mã này không phải tem SaChau-Sense. Hãy quét mã trên tem chai.', true); } return; }
+    scanning = false;
+    if (navigator.vibrate) navigator.vibrate(80);
+    scanMsg('Đã đọc được mã. Đang mở hộ chiếu số...');
+    closeScanner().then(() => location.assign(location.pathname + '?' + k));
+}
+function camErr(e) {
+    const n = String((e && (e.name || e.message)) || e);
+    if (/NotAllowed|Permission/i.test(n)) return 'Camera đang bị chặn. Bấm biểu tượng ổ khóa hoặc camera cạnh địa chỉ trang, chọn Cho phép rồi mở lại. Hoặc dùng nút chụp ảnh bên dưới.';
+    if (/NotFound|Devices/i.test(n)) return 'Không tìm thấy camera trên thiết bị này. Hãy dùng nút chọn ảnh bên dưới.';
+    if (/NotReadable|TrackStart/i.test(n)) return 'Camera đang được ứng dụng khác sử dụng. Hãy tắt ứng dụng đó rồi thử lại.';
+    return 'Chưa mở được camera (' + n.slice(0, 40) + '). Hãy dùng nút chụp ảnh bên dưới.';
 }
 async function openScanner() {
-    const msg = document.getElementById('scan-msg');
     document.getElementById('scan-modal').classList.remove('hidden');
-    if (typeof Html5Qrcode === 'undefined') { msg.textContent = 'Không tải được bộ quét. Hãy kiểm tra mạng.'; return; }
+    if (typeof Html5Qrcode === 'undefined') return scanMsg('Không tải được bộ quét. Hãy kiểm tra mạng hoặc dùng nút chụp ảnh bên dưới.', true);
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return scanMsg('Trình duyệt chỉ cho mở camera khi trang chạy bằng https://. Hãy dùng nút "Chụp mã bằng camera điện thoại" bên dưới.', true);
     if (scanning) return;
-    scanner = scanner || new Html5Qrcode('scan-area'); scanning = true;
-    msg.textContent = 'Đưa mã QR vào giữa khung hình.';
-    try { await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, text => { if (scanning) onQr(text); }); }
-    catch (e) { scanning = false; msg.textContent = 'Chưa mở được camera. Hãy cho phép dùng camera hoặc chọn ảnh bên dưới.'; }
+    scanner = scanner || new Html5Qrcode('scan-area', { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
+    scanning = true; scanMsg('Đang mở camera...');
+    const ok = text => { if (scanning) onQr(text); }, none = () => {};
+    // Không giới hạn ô quét nhỏ: đọc cả khung hình, ảnh nét cao để đọc được mã nhỏ trên tem
+    const cfg = { fps: 12, disableFlip: true };
+    const tries = [
+        () => scanner.start({ facingMode: 'environment' }, { ...cfg, videoConstraints: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } }, ok, none),
+        () => scanner.start({ facingMode: 'environment' }, cfg, ok, none),
+        async () => { const cams = await Html5Qrcode.getCameras(); if (!cams.length) throw { name: 'NotFoundError' }; return scanner.start(cams[cams.length - 1].id, cfg, ok, none); }
+    ];
+    let err = null;
+    for (const t of tries) { try { await t(); err = null; break; } catch (e) { err = e; if (/NotAllowed|Permission/i.test(String((e && e.name) || e))) break; } }
+    if (err) { scanning = false; return scanMsg(camErr(err), true); }
+    document.getElementById('scan-frame').classList.remove('hidden');
+    scanMsg('Đưa mã QR vào khung, giữ chắc tay và đủ sáng. Mã nhỏ thì đưa lại gần hơn.');
     if (document.getElementById('scan-modal').classList.contains('hidden')) closeScanner();
 }
 async function closeScanner() {
     document.getElementById('scan-modal').classList.add('hidden');
-    if (scanner && scanner.isScanning) await scanner.stop();
+    document.getElementById('scan-frame').classList.add('hidden');
     scanning = false;
+    if (scanner && scanner.isScanning) { try { await scanner.stop(); } catch (e) {} }
 }
 async function scanFile(input) {
     const file = input.files[0]; input.value = '';
-    if (!file || typeof Html5Qrcode === 'undefined') return;
-    if (scanner && scanner.isScanning) await scanner.stop();
-    scanning = false; scanner = scanner || new Html5Qrcode('scan-area');
-    try { onQr(await scanner.scanFile(file, false)); }
-    catch (e) { document.getElementById('scan-msg').textContent = 'Không đọc được mã trong ảnh. Hãy chụp rõ và gần hơn.'; }
+    if (!file) return;
+    if (typeof Html5Qrcode === 'undefined') return scanMsg('Không tải được bộ quét. Hãy kiểm tra mạng.', true);
+    if (scanner && scanner.isScanning) { try { await scanner.stop(); } catch (e) {} }
+    scanning = false; scanner = scanner || new Html5Qrcode('scan-area', { verbose: false });
+    scanMsg('Đang đọc ảnh...');
+    try { scanning = true; onQr(await scanner.scanFile(file, false)); }
+    catch (e) { scanning = false; scanMsg('Không đọc được mã trong ảnh. Hãy chụp rõ, đủ sáng và gần hơn.', true); }
 }
 </script>
 <script>
+const LEGAL = { verified: [] };
 const LIC_NAMES = { ocop: 'Chứng nhận OCOP', attp: 'Chứng nhận an toàn thực phẩm', dkkd: 'Giấy đăng ký kinh doanh' };
 function zoomImage(src) {
     const d = document.createElement('div'), i = new Image();
@@ -3188,16 +3568,8 @@ function zoomImage(src) {
     d.onclick = () => d.remove(); d.append(i); document.body.append(d);
 }
 function showLicenses(list) {
-    document.getElementById('lic-public')?.remove();
-    if (!list.length) return;
-    const box = document.createElement('div'); box.id = 'lic-public'; box.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
-    box.innerHTML = list.filter(l => l.verified === true && LIC_NAMES[l.type] && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(l.img)).map(l => `<div class="glass-card rounded-2xl p-4">
-        <h3 class="text-xl font-bold">${LIC_NAMES[l.type]}</h3><p>${esc(l.facilityName)} (cơ sở tự cung cấp)</p>
-        <p class="font-bold">${l.verified === true ? 'Đã đối chiếu: ' + esc(l.verifiedBy || '') + ' ' + esc(l.verifiedAt || '') : 'Chưa đối chiếu với cơ quan cấp'}</p>
-        <p>Số: ${esc(l.number)}<br>Cơ quan cấp: ${esc(l.issuer)}<br>Ngày cấp: ${esc(l.issued)}<br>Hiệu lực đến: ${esc(l.expires || 'Không ghi')}</p>
-        ${l.expires && l.expires < new Date().toISOString().slice(0, 10) ? '<p class="text-rose-300 font-bold">Đã hết hạn</p>' : ''}
-        <img src="${l.img}" alt="Ảnh ${LIC_NAMES[l.type]}" onclick="zoomImage(this.src)" class="w-full h-80 object-contain cursor-zoom-in"></div>`).join('');
-    document.getElementById('proof-section').append(box);
+    LEGAL.verified = list.filter(l => l.verified === true && LIC_NAMES[l.type] && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(l.img));
+    if (typeof renderLegal === 'function') renderLegal();
 }
 const localLicenses = () => { try { return JSON.parse(localStorage.getItem('sc_licenses') || '{}'); } catch (e) { return {}; } };
 let licImage = '';
@@ -3237,7 +3609,7 @@ function showMine(list) {
 }
 /* ===== KHU QUẢN TRỊ: kiểm duyệt giấy tờ và yêu cầu nghệ nhân =====
    Quyền thật do Firestore Rules quyết định (xem firestore.rules). Giao diện chỉ hiện khi máy chủ xác nhận role = admin. */
-const ADM = { tab: 'wait', q: '', lic: [], req: [], checked: false, verified: false, error: '', loaded: { lic: false, req: false } };
+const ADM = { tab: 'wait', q: '', lic: [], req: [], checked: false, verified: false, why: null, error: '', loaded: { lic: false, req: false } };
 const ADM_TABS = [['wait', 'Giấy chờ duyệt'], ['ok', 'Đã duyệt'], ['no', 'Bị từ chối'], ['req', 'Yêu cầu nghệ nhân']];
 const admStatus = l => l.verified === true ? 'ok' : l.rejected ? 'no' : 'wait';
 const admHay = o => [o.facilityName, o.facilityId, o.number, o.issuer, o.name, o.phone, o.rejected, o.verifiedBy].join(' ').toLowerCase();
@@ -3274,10 +3646,15 @@ function admReqCard(x) {
 function admRender() {
     const $ = id => document.getElementById(id), msg = $('adm-msg'), tabs = $('adm-tabs'), tools = $('adm-tools'), list = $('adm-list');
     if (!msg) return;
-    const stop = (text, bad) => { msg.textContent = text; msg.className = 'rounded-2xl p-6 text-center glass-card ' + (bad ? 'text-rose-300' : 'text-amber-100'); tabs.classList.add('hidden'); tools.classList.add('hidden'); list.innerHTML = ''; };
+    const stop = (text, bad, retry) => { msg.innerHTML = esc(text) + (retry ? '<div class="mt-4"><button type="button" data-adm-retry class="px-5 py-2.5 rounded-xl bg-sc-gold text-sc-red-950 font-bold text-sm">Thử lại</button></div>' : ''); msg.className = 'rounded-2xl p-6 text-center glass-card ' + (bad ? 'text-rose-300' : 'text-amber-100'); tabs.classList.add('hidden'); tools.classList.add('hidden'); list.innerHTML = ''; };
     if (!useFirebase) return stop('Khu quản trị cần kết nối Firebase để lưu kết quả kiểm duyệt.', true);
     if (!ADM.checked) return stop('Đang kiểm tra quyền quản trị...');
-    if (!ADM.verified) return stop('Tài khoản này chưa được cấp quyền quản trị trên máy chủ. Hãy liên hệ người quản lý dự án.', true);
+    if (!ADM.verified) {
+        const w = ADM.why || {}, where = w.uid ? ' (users/' + w.uid + ')' : '';
+        if (w.kind === 'read') return stop('Không đọc được hồ sơ tài khoản từ Firestore' + (w.code ? ' (' + w.code + ')' : '') + '. Nếu là permission-denied: kiểm tra Rules của collection users. Nếu là unavailable: kiểm tra kết nối mạng.', true, true);
+        if (w.kind === 'nodoc') return stop('Không tìm thấy hồ sơ của tài khoản này trong Firestore' + where + '. Hãy đăng xuất rồi đăng ký lại, hoặc tạo hồ sơ cho UID này.', true, true);
+        return stop('Máy chủ ghi vai trò của tài khoản này là "' + (w.role || 'không rõ') + '"' + where + '. Hãy sửa trường role thành admin trong Firestore, sau đó đăng xuất và đăng nhập lại.', true, true);
+    }
     if (ADM.error) return stop(ADM.error, true);
     if (!ADM.loaded.lic || !ADM.loaded.req) return stop('Đang tải danh sách cần kiểm duyệt...');
     msg.className = 'hidden'; tabs.classList.remove('hidden'); tools.classList.remove('hidden');
@@ -3320,24 +3697,32 @@ document.getElementById('adm-list').addEventListener('click', e => {
 if (useFirebase) {
     const db = firebase.firestore(), col = db.collection('licenses');
     col.where('verified', '==', true).onSnapshot(q => showLicenses(q.docs.map(d => d.data())), () => {});
-    let stops = [];
-    firebase.auth().onAuthStateChanged(async user => {
+    let stops = [], run = 0;
+    async function admInit(user) {
+        const mine = ++run;                                   // bỏ kết quả cũ nếu có lần chạy mới hơn
         stops.forEach(f => f()); stops = [];
-        Object.assign(ADM, { lic: [], req: [], checked: false, verified: false, error: '', loaded: { lic: false, req: false } });
+        Object.assign(ADM, { lic: [], req: [], checked: false, verified: false, why: null, error: '', loaded: { lic: false, req: false } });
         document.getElementById('lic-mine').innerHTML = '';
         if (!user) return admRender();
-        let me = null;
-        try { me = (await db.collection('users').doc(user.uid).get()).data(); } catch (e) {}
-        ADM.checked = true;
+        admRender();
+        let me = null, why = { uid: user.uid };
+        try {
+            const snap = await db.collection('users').doc(user.uid).get();
+            if (mine !== run) return;
+            if (snap.exists) { me = snap.data(); why.role = me && me.role; } else why.kind = 'nodoc';
+        } catch (e) { if (mine !== run) return; why.kind = 'read'; why.code = e && (e.code || e.message); }
+        ADM.checked = true; ADM.why = why;
         if (me && me.role === 'admin') {
             ADM.verified = true;
-            const fail = () => { ADM.error = 'Không tải được dữ liệu kiểm duyệt. Hãy kiểm tra quy tắc Firestore và kết nối mạng.'; admRender(); };
+            const fail = () => { ADM.error = 'Không tải được dữ liệu kiểm duyệt. Hãy kiểm tra quy tắc Firestore (licenses, users) và kết nối mạng.'; admRender(); };
             stops.push(col.onSnapshot(q => { ADM.lic = q.docs.map(d => ({ id: d.id, ref: d.ref, data: d.data() })); ADM.loaded.lic = true; admRender(); }, fail));
             stops.push(db.collection('users').where('artisanRequest', '==', true).onSnapshot(q => { ADM.req = q.docs.map(d => ({ id: d.id, ref: d.ref, data: d.data() })); ADM.loaded.req = true; admRender(); }, fail));
         }
         if (me && me.role === 'artisan') stops.push(col.where('facilityId', '==', me.facilityId).onSnapshot(q => showMine(q.docs.map(d => d.data()))));
         admRender();
-    });
+    }
+    firebase.auth().onAuthStateChanged(admInit);
+    document.getElementById('adm-msg').addEventListener('click', e => { if (e.target.closest('[data-adm-retry]')) { ADM.checked = false; admRender(); admInit(firebase.auth().currentUser); } });
 }
 </script>
 <script id="ux-js">
@@ -3375,7 +3760,48 @@ if (useFirebase) {
  
  sync();
 })();
-</script><script id="ux-menu">(function(){var m=document.getElementById('mobile-menu');if(!m)return;var b=document.createElement('button');b.type='button';
+</script><script id="sc-legal">
+/* Giấy tờ pháp lý chỉ hiện khi hồ sơ được mở bằng mã QR trên tem (đường dẫn có ?batch=...).
+   Tem có mã kiểm tra mà sai thì không hiện. Giấy chỉ thuộc đúng cơ sở sản xuất lô đó. */
+function legalState() {
+    const q = new URLSearchParams(location.search), b = (q.get('batch') || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    if (!b || b !== activeVatId) return 'lock';
+    if (q.get('tem') && !(activeTem && activeTem.valid)) return 'bad';
+    return 'ok';
+}
+const legalFields = rows => { const r = rows.filter(([, v]) => v); return r.length ? `<dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">${r.map(([k, v]) => legalField(k, v)).join('')}</dl>` : ''; };
+const legalField = (k, v) => `<div class="min-w-0"><dt class="text-xs text-amber-200/70">${k}</dt><dd class="text-sm font-semibold text-white break-words">${esc(v) || 'Đang cập nhật'}</dd></div>`;
+const legalProof = p => `<div class="glass-card rounded-2xl p-4 space-y-3 min-w-0"><h4 class="text-lg font-bold text-white">${esc(p.title)}</h4>
+    <a href="${esc(p.img)}" target="_blank" rel="noopener" class="block rounded-xl overflow-hidden bg-white"><img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy" class="w-full h-72 object-contain"></a>
+    ${legalFields([['Số', p.number], ['Cơ quan cấp', p.issuer], ['Ngày cấp', p.issued], ['Hiệu lực đến', p.expires]])}</div>`;
+const legalLic = l => `<div class="glass-card rounded-2xl p-4 space-y-3 min-w-0"><h4 class="text-lg font-bold text-white">${LIC_NAMES[l.type]}</h4>
+    ${l.expires && l.expires < new Date().toISOString().slice(0, 10) ? '<p class="text-sm font-bold text-rose-300">Giấy đã hết hạn</p>' : ''}
+    <img src="${l.img}" alt="Ảnh ${LIC_NAMES[l.type]}" onclick="zoomImage(this.src)" class="w-full h-72 object-contain bg-white rounded-xl cursor-zoom-in">
+    ${legalFields([['Số', l.number], ['Cơ quan cấp', l.issuer], ['Ngày cấp', l.issued], ['Hiệu lực đến', l.expires || 'Không ghi']])}</div>`;
+function legalNotice(icon, title, text, scan) {
+    return `<div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4"><div class="w-12 h-12 shrink-0 rounded-2xl bg-sc-gold/15 text-sc-gold flex items-center justify-center text-xl"><i class="fa-solid ${icon}"></i></div>
+    <div class="min-w-0 flex-1"><h3 class="font-heritage text-lg font-bold text-white">${title}</h3><p class="text-sm text-amber-100">${text}</p></div>
+    ${scan ? '<button type="button" onclick="openScanner()" class="shrink-0 px-5 py-3 rounded-xl bg-sc-gold text-sc-red-950 font-bold text-sm"><i class="fa-solid fa-camera mr-2"></i>Quét mã QR</button>' : ''}</div>`;
+}
+function renderLegal() {
+    const box = document.getElementById('dpp-legal'); if (!box) return;
+    box.classList.remove('hidden');
+    const st = legalState();
+    if (st === 'lock') { box.innerHTML = legalNotice('fa-lock', 'Giấy tờ pháp lý', 'Giấy tờ chỉ hiển thị khi bạn quét mã QR trên tem chai. Cách này bảo đảm giấy tờ gắn đúng với chai bạn đang cầm.', true); return; }
+    if (st === 'bad') { box.innerHTML = legalNotice('fa-triangle-exclamation', 'Không hiển thị giấy tờ', 'Mã trên tem này không hợp lệ nên giấy tờ không được hiển thị. Hãy kiểm tra lại tem hoặc liên hệ cơ sở sản xuất.', false); return; }
+    const fac = getFacilityByVat(activeVatId);
+    const proofs = fac ? PROOFS.filter(p => p.facilityId === fac.id) : [], lics = fac ? LEGAL.verified.filter(l => l.facilityId === fac.id) : [];
+    const cards = proofs.map(legalProof).concat(lics.map(legalLic));
+    box.innerHTML = `<div class="space-y-4"><h3 class="font-heritage text-2xl sm:text-3xl font-bold text-white">Giấy chứng nhận</h3>
+        ${cards.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${cards.join('')}</div>` : '<div class="glass-card rounded-2xl p-5 text-sm text-amber-100">Cơ sở này chưa có giấy chứng nhận nào được kiểm duyệt.</div>'}</div>`;
+}
+(function () {
+    const f = window.syncStageConfigToUI;
+    if (typeof f === 'function') window.syncStageConfigToUI = function () { const r = f.apply(this, arguments); try { renderLegal(); } catch (e) {} return r; };
+    renderLegal();
+})();
+</script>
+<script id="ux-menu">(function(){var m=document.getElementById('mobile-menu');if(!m)return;var b=document.createElement('button');b.type='button';
 b.className='block w-full text-left py-2 px-3 rounded-lg text-amber-100 hover:bg-sc-red-800';b.innerHTML='<i class="fa-solid fa-text-height mr-2"></i>Đổi cỡ chữ';
 b.onclick=function(){if(typeof bigText==='function')bigText()};m.appendChild(b);})();</script>
 </body>
